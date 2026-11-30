@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
+process.env.DATABASE_URL = 'postgresql://test:test@localhost/test';
 process.env.IP_HASH_SECRET = 'test-secret-that-is-long-enough';
 process.env.SITE_URL = 'https://urochithi.test';
 delete process.env.RECAPTCHA_SECRET_KEY;

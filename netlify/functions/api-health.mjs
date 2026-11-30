@@ -60,20 +60,27 @@ export default handle(async (req) => {
     }
 
     const schemaOk = missingTables.length === 0 && missingColumns.length === 0;
+    const config = {
+      databaseUrl: Boolean(process.env.DATABASE_URL),
+      ipHashSecret: Boolean(process.env.IP_HASH_SECRET)
+    };
+    const configOk = config.databaseUrl && config.ipHashSecret;
+    const ok = schemaOk && configOk;
 
     return json(
       {
-        ok: schemaOk,
+        ok,
         db: true,
         schema: schemaOk,
+        config,
         missingTables,
         missingColumns,
         time: new Date().toISOString()
       },
-      schemaOk ? 200 : 503
+      ok ? 200 : 503
     );
   } catch (error) {
     console.error('Health check failed:', error);
-    return json({ ok: false, db: false, schema: false }, 503);
+    return json({ ok: false, db: false, schema: false, config: { databaseUrl: Boolean(process.env.DATABASE_URL), ipHashSecret: Boolean(process.env.IP_HASH_SECRET) } }, 503);
   }
 });
