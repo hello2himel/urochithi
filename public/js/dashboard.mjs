@@ -32,7 +32,7 @@ const state = {
 const els = {};
 
 function icon(name, className = 'icon') {
-  return `<svg class="${className}" aria-hidden="true"><use href="/icons.svg#${name}"></use></svg>`;
+  return `<svg class="${className}" aria-hidden="true"><use href="/assets/icons.svg#${name}"></use></svg>`;
 }
 
 function setActionLabel(button, text) {
@@ -295,7 +295,7 @@ function openLetter(index) {
     if (card) {
       card.classList.remove('unread');
       const use = card.querySelector('.letter-icon use');
-      if (use) use.setAttribute('href', '/icons.svg#mail');
+      if (use) use.setAttribute('href', '/assets/icons.svg#mail');
       const seal = card.querySelector('.letter-seal');
       if (seal) seal.remove();
     }

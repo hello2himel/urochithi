@@ -4,7 +4,10 @@
 /signup.html      /signup     301!
 /settings.html    /settings   301!
 /onboard.html     /onboard    301!
-/favicon.ico      /favicon.svg 301
+/favicon.ico      /assets/favicon.svg 301
+/favicon.svg      /assets/favicon.svg 301
+/icons.svg        /assets/icons.svg 301
+/og-default.png   /assets/og-default.png 301
 
 # App pages always win over the username rewrite.
 /dashboard        /dashboard.html  200

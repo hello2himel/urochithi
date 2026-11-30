@@ -58,7 +58,7 @@ Every page has a light/dark theme. It follows the system preference by default,
 the sun/moon toggle saves the choice in `localStorage`, and the public letter
 page follows the same stored/system preference. The palette and the anti-slop
 rules are documented in `docs/ui-direction.md`; colours live in
-`public/css/tokens.css` and icons in `public/icons.svg`.
+`public/css/tokens.css` and icons in `public/assets/icons.svg`.
 
 ---
 

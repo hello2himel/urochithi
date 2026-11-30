@@ -8,7 +8,7 @@ const FONTS =
   'https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@300;400;500&family=Special+Elite&family=Atma:wght@300;400&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..400&display=swap';
 
 function icon(name, className = 'icon') {
-  return `<svg class="${className}" aria-hidden="true" focusable="false"><use href="/icons.svg#${name}"></use></svg>`;
+  return `<svg class="${className}" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#${name}"></use></svg>`;
 }
 
 function head({ title, description, canonical, image, noindex = true }) {
@@ -34,7 +34,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : ''}
 <meta name="twitter:image" content="${escapeHtml(image)}">
 <meta name="theme-color" content="#f4f1e8">
 <script src="/js/theme.js"></script>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="${FONTS}" rel="stylesheet">
@@ -88,7 +88,7 @@ export function renderLetterPage(user, { origin, recaptchaSiteKey = '' }) {
   const displayName = user.display_name || null;
   const accepting = Boolean(user.accepting_messages);
   const canonical = `${origin}/${username}`;
-  const image = `${origin}/og-default.png`;
+  const image = `${origin}/assets/og-default.png`;
   const title = `Send @${username} an anonymous letter · Urochithi`;
   const description = accepting
     ? user.bio || `Write an anonymous letter to @${username}. No account, no name, no email.`
@@ -177,7 +177,7 @@ export function renderNotFound({ origin, username = '', available = false }) {
       title,
       description,
       canonical: `${origin}/`,
-      image: `${origin}/og-default.png`,
+      image: `${origin}/assets/og-default.png`,
       data: { username, available }
     }),
     status: 404
@@ -199,7 +199,7 @@ export function renderError(origin) {
     title: 'Something went wrong · Urochithi',
     description: 'Urochithi is having a moment. Please try again.',
     canonical: `${origin}/`,
-    image: `${origin}/og-default.png`,
+    image: `${origin}/assets/og-default.png`,
     noindex: true,
     data: null
   });

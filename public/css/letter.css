@@ -673,7 +673,7 @@ html[data-theme='dark'] .closed-cta {
   }
 
   #messageBox {
-    height: clamp(280px, 46svh, 440px);
+    height: clamp(280px, 46vh, 440px);
     min-height: 280px;
     padding: 0.1rem 0 0.75rem;
     font-size: 1.35rem;
@@ -741,7 +741,7 @@ html[data-theme='dark'] .closed-cta {
   }
 
   #messageBox {
-    height: clamp(260px, 40svh, 340px);
+    height: clamp(260px, 40vh, 340px);
     min-height: 260px;
     font-size: 1.25rem;
   }

@@ -101,10 +101,10 @@ Do not use more than these. Do not use gradient text. Do not use letter-spacing 
 
 ## 6. Icons
 
-Use the local sprite: `/icons.svg#<name>`. No emoji in controls.
+Use the local sprite: `/assets/icons.svg#<name>`. No emoji in controls.
 
 ```html
-<svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"></use></svg>
+<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#copy"></use></svg>
 ```
 
 - 24×24 viewBox, 1.6px stroke, round caps, `currentColor`.
@@ -145,7 +145,7 @@ Keep the postage stamp and wax-seal feel through shape and placement, not emoji.
 
 ## 10. File ownership (do not edit outside your group)
 
-- **Lead**: `public/css/tokens.css`, `public/js/theme.js`, `public/icons.svg`, `docs/ui-direction.md`, `netlify/lib/render.mjs` head.
+- **Lead**: `public/css/tokens.css`, `public/js/theme.js`, `public/assets/icons.svg`, `docs/ui-direction.md`, `netlify/lib/render.mjs` head.
 - **Builder A (static pages)**: `public/index.html`, `public/signup.html`, `public/login.html`, `public/onboard.html`, `public/404.html`, `public/css/app.css`.
 - **Builder B (app)**: `public/dashboard.html`, `public/settings.html`, `public/css/dashboard.css`, `public/js/dashboard.mjs`, `public/js/settings.mjs`.
 - **Builder C (letter)**: `public/css/letter.css`, body markup inside `netlify/lib/render.mjs` (coordinate the head with the lead).

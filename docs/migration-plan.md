@@ -143,7 +143,7 @@ Rules in `public/_redirects` (top to bottom, first match wins):
 /signup.html      /signup     301!
 /settings.html    /settings   301!
 /onboard.html     /onboard    301!
-/favicon.ico      /favicon.svg 301
+/favicon.ico      /assets/favicon.svg 301
 
 /dashboard        /dashboard.html  200
 /login            /login.html      200
