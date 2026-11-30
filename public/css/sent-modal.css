@@ -97,9 +97,9 @@ body.sent-modal-open {
   gap: 0.4rem;
   margin: 0 0 0.3rem;
   font-family: var(--font-ui);
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent);
 }
@@ -144,9 +144,9 @@ body.sent-modal-open {
 
 .sent-meta-row dt {
   font-family: var(--font-ui);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--ink-faint);
 }

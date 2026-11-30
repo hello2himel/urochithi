@@ -643,8 +643,8 @@ body.notfound-page {
   min-height: 40px;
   padding: 0.3rem 0;
   font-family: var(--font-ui);
-  font-size: 0.66rem;
-  letter-spacing: 0.7px;
+  font-size: 0.74rem;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--ink-soft);
@@ -1316,6 +1316,10 @@ html[data-theme='dark'] .import-modal-overlay {
 }
 
 @media (max-width: 720px) {
+  .doc-toc {
+    display: none;
+  }
+
   .site-nav {
     padding: 1rem 1.25rem;
   }

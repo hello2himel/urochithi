@@ -185,7 +185,7 @@ body.auth-page {
 
 .form-label {
   font-family: var(--font-ui);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--ink-soft);

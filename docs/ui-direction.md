@@ -159,3 +159,14 @@ Keep the postage stamp and wax-seal feel through shape and placement, not emoji.
 - No emoji controls, no purple/gradient/glow, no nested boxes, no dead buttons.
 - `npm run check` and `npm test` still pass.
 - Existing flows unchanged: signup, login, send, read, import, settings.
+
+
+## Legibility baseline
+
+The site sets `html { font-size: 112.5% }` (18px by default). Keep it there; it respects the reader's browser size while making the typewriter UI comfortable.
+
+- Body copy stays at `1rem` or larger. UI labels and metadata should be `0.7rem` or larger; the preferred range is `0.72–0.8rem`.
+- Do not add new microcopy below `0.7rem`. If a detail is that small, remove it, move it into a dialog, or make it a real line of text.
+- Letter cards show date, preview, and the read action only. Session ids and word/character counts belong in the reader/detail view.
+- On phones, hide the long onboarding table of contents and the reader's session id; the section headings and the letter are enough.
+- Verify the whole page at 1440, 390, and 360 in both themes after any type change.

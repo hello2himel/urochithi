@@ -188,15 +188,12 @@ function cardHtml(letter, index) {
     [...letter.body].length > 160
       ? `${[...letter.body].slice(0, 160).join('')}…`
       : letter.body;
-  const words = letter.body.trim().split(/\s+/).filter(Boolean).length;
-  const chars = [...letter.body].length;
   const sessionLabel = letter.sessionId || 'anonymous';
 
   return `<article class="letter-card${unread ? ' unread' : ''}" data-index="${index}" data-id="${letter.id}" tabindex="0" role="button" aria-label="${unread ? 'Unread letter' : 'Letter'} from ${escapeHtml(sessionLabel)}">
     <div class="letter-header">
       <div class="letter-meta">
         <div class="letter-date">${escapeHtml(formatDate(letter.createdAt))}</div>
-        <div class="letter-session">${escapeHtml(sessionLabel)}</div>
       </div>
       <div class="letter-mark" aria-hidden="true">
         ${unread ? '<span class="letter-seal"></span>' : ''}
@@ -205,7 +202,6 @@ function cardHtml(letter, index) {
     </div>
     <div class="letter-preview">${escapeHtml(preview)}</div>
     <div class="letter-footer">
-      <div class="letter-length">${words} words · ${chars} chars</div>
       <div class="read-btn">Read letter ${icon('arrow-right')}</div>
     </div>
   </article>`;
