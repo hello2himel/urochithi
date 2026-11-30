@@ -5,4 +5,15 @@
 /settings.html    /settings   301!
 /onboard.html     /onboard    301!
 /favicon.ico      /favicon.svg 301
-/*                /404.html   404
+
+# App pages always win over the username rewrite.
+/dashboard        /dashboard.html  200
+/login            /login.html      200
+/signup           /signup.html     200
+/settings         /settings.html   200
+/onboard          /onboard.html    200
+
+# Public letterboxes keep the clean URL; the function lives at /l/:username.
+/:username        /l/:username     200
+
+/*                /404.html         404

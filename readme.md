@@ -47,9 +47,10 @@ Browser
 | `/onboard` | User guide and privacy note |
 | `/api/*` | JSON API |
 
-`/:username` is a Netlify function with `preferStatic: true`, so real files such
-as `/dashboard`, `/login`, `/css/...`, and `/api/...` always win. Do not add a
-catch-all redirect for `/:username`; it would shadow the app.
+`/:username` is rewritten by `public/_redirects` to `/l/:username`, which is the
+letter function's private path. The app pages (`/dashboard`, `/login`, `/signup`,
+`/settings`, `/onboard`) have explicit 200 rewrites **before** that rule, so they
+always win. Keep those rules in that order.
 
 ---
 
@@ -321,12 +322,17 @@ connection so a file can contain multiple statements, and it switches to the dir
 sure you are running `npm run migrate` on Node 22+ and that `DATABASE_URL` is a
 full `postgresql://` URL.
 
-**`/dashboard` shows the letter page / 404** — the `/:username` function must
-have `preferStatic: true`. Check `netlify/functions/letter.mjs` and redeploy.
-The full routing matrix is in `docs/migration-plan.md` §11.1.
+**`/dashboard` shows the letter page / 404** — check `public/_redirects`: the
+five app-page `200` rewrites must come before `/:username → /l/:username`. Then
+check that `/l/:username` reaches `netlify/functions/letter.mjs`. The full
+routing matrix is in `docs/migration-plan.md` §11.1.
 
 **Signup returns 500** — check function logs. The most common causes are a
 missing `DATABASE_URL`, a missing `IP_HASH_SECRET`, or migrations not applied.
+
+**`/api/health` returns 503 with `missingTables`** — the Neon database is
+reachable but the schema has not been applied. Run `npm run migrate` with the
+same `DATABASE_URL` the site uses, then reload the page.
 
 **reCAPTCHA blocks signup** — `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY`
 must be set together. Remove both to disable it cleanly.

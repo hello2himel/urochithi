@@ -110,7 +110,12 @@ A static `/:username → /letter.html 200` rewrite is cheaper, but it always ret
 - returns the closed-for-now state when `accepting_messages = false`,
 - is CDN-cached for 60 s (`Netlify-CDN-Cache-Control`), so the invocation cost is paid roughly once per minute per active link, not per view.
 
-`preferStatic: true` plus `excludedPath` keeps every real file and API route ahead of it. This ordering is the riskiest assumption in the plan, so it gets its own test matrix in §11.
+The public URL is a rewrite, not a function path: `/:username → /l/:username 200`.
+App routes are rewritten to their HTML files **before** that rule, and real
+static files shadow it, so `/dashboard`, `/login`, `/css/*` and the API never
+reach the letter function. The function itself lives at `/l/:username`. This
+ordering is the riskiest assumption in the plan, so it gets its own test matrix
+in §11.
 
 ---
 
@@ -132,16 +137,26 @@ A static `/:username → /letter.html 200` rewrite is cheaper, but it always ret
 Rules in `public/_redirects` (top to bottom, first match wins):
 
 ```
-/index.html       /           301
-/dashboard.html   /dashboard  301
-/login.html       /login      301
-/signup.html      /signup     301
-/settings.html    /settings   301
-/onboard.html     /onboard    301
-/*                /404.html   404
+/index.html       /           301!
+/dashboard.html   /dashboard  301!
+/login.html       /login      301!
+/signup.html      /signup     301!
+/settings.html    /settings   301!
+/onboard.html     /onboard    301!
+/favicon.ico      /favicon.svg 301
+
+/dashboard        /dashboard.html  200
+/login            /login.html      200
+/signup           /signup.html     200
+/settings         /settings.html   200
+/onboard          /onboard.html    200
+
+/:username        /l/:username     200
+/*                /404.html         404
 ```
 
-`/:username` is **not** in `_redirects` — it is the function's `config.path`.
+The `/:username` rule comes after the app-page rewrites, so an app page always
+wins. Static files also shadow the rule by default.
 
 ### 3.1 Reserved usernames
 
@@ -367,13 +382,13 @@ All responses are JSON. Errors are `{ "error": { "code", "message", "fields"? } 
 | POST | `/api/account/username` | session | `{username,password}` | `200 {user}` | 30-day cooldown; reserves old name 30 days |
 | POST | `/api/account/password` | session | `{currentPassword,newPassword}` | `204` | Revokes other sessions |
 | DELETE | `/api/account` | session | `{password}` | `204` | Cascades letters; releases username |
-| GET | `/api/health` | – | – | `200 {ok:true,db:true}` | For uptime monitoring |
+| GET | `/api/health` | – | – | `200 {ok,schema,db}` / `503` | Uptime + missing-table diagnosis |
 
 Function files (Netlify Functions 2.0, `export default (req, context) => Response`):
 
 ```
 netlify/functions/
-├── letter.mjs        config.path = "/:username", preferStatic, excludedPath /api*
+├── letter.mjs        config.path = "/l/:username" (public /:username rewrites here)
 ├── api-auth.mjs      /api/auth/*  (signup, login, logout, me)
 ├── api-username.mjs  /api/username, /api/u/:username
 ├── api-messages.mjs  /api/messages, /api/messages/:id
@@ -599,7 +614,7 @@ Threats explicitly out of scope for v1: sophisticated sybil/spam at scale, CSAM/
 | `GET /dashboard.html` | 301 → `/dashboard` |
 | `GET /some/deep/path` | 404 page |
 
-This is the test that proves `preferStatic` + `excludedPath` behave as assumed. If it fails, fall back to a static rewrite + client-side 404 (documented trade-off: no per-user OG).
+This is the test that proves the `/:username → /l/:username` rewrite and the app-page rewrites behave as assumed. If a single-segment path reaches the letter function instead of the app, reorder `public/_redirects`; the app rewrites must come first.
 
 ### 11.2 Automated
 
@@ -664,7 +679,7 @@ Both free tiers are sufficient for launch. The first things to outgrow are Netli
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| `/:username` shadows app routes | Broken dashboard/login | `preferStatic: true` + `excludedPath`; §11.1 matrix in CI/manual gate; fallback documented |
+| `/:username` rewrite shadows app routes | Broken dashboard/login | App-page 200 rewrites before `/:username`; static shadowing; §11.1 matrix on deploy |
 | Function-rendered letter page burns invocations | Quota | `Netlify-CDN-Cache-Control: public, durable, max-age=60, stale-while-revalidate=300`; measure `Cache-Status` |
 | Username squatting / impersonation | Trust | Reserved list, 3–30 chars, report/rename path, 30-day cooldown |
 | No password reset at launch | Locked-out users | Launch with verification/reset in the same phase if the audience is public; otherwise state the limitation |
@@ -742,12 +757,13 @@ The build follows this plan closely. Where reality differed:
 9. **Node is pinned to 22** (`netlify.toml`, `.nvmrc`, `engines`) and deploys use
    `NPM_FLAGS=--omit=dev` so the PGlite dev dependency is not installed in
    production.
-10. **Routing changed after the first live deploy.** `config.path =
-    "/:username"` did not match on Netlify: single-segment requests fell through
-    to the catch-all 404. The function now owns the root wildcard
-    (`path: "/*"`, `preferStatic: true`) with `excludedPath` for `/api`,
-    `/api/*`, `/.netlify/*`, and the control files, and parses the public path.
-    Static pages still win. The §11.1 matrix remains the acceptance test.
+10. **Routing changed twice after the first live deploy.** Neither
+    `config.path = "/:username"` nor a root `/*` wildcard was invoked by Netlify
+    on this site; single-segment requests fell through to the catch-all 404. The
+    final shape is a private function path `/l/:username`, with
+    `public/_redirects` rewriting the clean `/:username` URL to it. App routes
+    are rewritten to their HTML files first, so they always win, and real static
+    files shadow the username rule. The public URL stays `domain.com/name`.
 11. **The first migration resets legacy tables.** The earlier Neon experiment
     created `users`/`messages` without ownership columns. Because migration
     `001_init.sql` uses `create table if not exists`, it would have silently

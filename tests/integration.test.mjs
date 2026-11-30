@@ -390,6 +390,14 @@ test('letter page rendering reads the profile from Postgres', async () => {
   assert.match(html, new RegExp(`@${alice}`));
   assert.match(html, /Alice A\./);
   assert.match(html, /resting/); // acceptingMessages was turned off above
+
+  // Netlify rewrites /:username to /l/:username and supplies context.params.
+  const rewritten = await letter(
+    new Request(`${origin}/l/${alice}`, { headers: { 'x-nf-client-connection-ip': '203.0.113.62' } }),
+    { ...context('203.0.113.62'), params: { username: alice } }
+  );
+  assert.equal(rewritten.status, 200);
+  assert.match(await rewritten.text(), new RegExp(`@${alice}`));
 });
 
 test('unknown username returns a 404 page', async () => {

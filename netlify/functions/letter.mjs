@@ -1,50 +1,21 @@
 // ============================================================
 // /:username — the public letter page
 // ============================================================
-// preferStatic keeps /dashboard, /login, /css/*, etc. ahead of this
-// route. excludedPath is belt-and-braces for the API namespace.
+// The public URL is rewritten to /l/:username by public/_redirects. App
+// routes are rewritten to their HTML files first, so they never reach here.
 
 import { sql } from '../lib/db.mjs';
 import { renderError, renderLetterPage, renderNotFound } from '../lib/render.mjs';
 import { HTML_SECURITY_HEADERS } from '../lib/security.mjs';
 import { isValidUsername } from '../lib/validate.mjs';
 
-// Root-level "/:username" did not match on the first live deploy, so this
-// function owns the whole root wildcard and defers to every real static file
-// (preferStatic). The API namespace is carved out explicitly.
+// Netlify would not invoke a root-level "/:username" (or "/*") function on
+// this site, so the function has a private prefix and public/_redirects
+// rewrites "/:username" to "/l/:username". Static files shadow that rewrite,
+// which keeps /dashboard, /login, /css/* etc. ahead of it.
 export const config = {
-  path: '/*',
-  method: ['GET'],
-  preferStatic: true,
-  excludedPath: [
-    // App pages and assets must never be interpreted as usernames.
-    '/',
-    '/index.html',
-    '/dashboard',
-    '/dashboard.html',
-    '/login',
-    '/login.html',
-    '/signup',
-    '/signup.html',
-    '/settings',
-    '/settings.html',
-    '/onboard',
-    '/onboard.html',
-    '/404.html',
-    '/api',
-    '/api/*',
-    '/.netlify/*',
-    '/css/*',
-    '/js/*',
-    '/vendor/*',
-    '/_headers',
-    '/_redirects',
-    '/favicon.ico',
-    '/favicon.svg',
-    '/robots.txt',
-    '/sitemap.xml',
-    '/og-default.png'
-  ]
+  path: '/l/:username',
+  method: ['GET']
 };
 
 function htmlResponse(html, status) {
@@ -81,13 +52,19 @@ async function isAvailable(username) {
 export default async (req, context) => {
   const url = new URL(req.url);
 
-  // With a root wildcard there is no named path param; the public path is
-  // what identifies the letterbox (or the 404).
+  // Netlify supplies the named group. The fallback keeps local runners and
+  // the integration tests working without the rewrite.
   let raw = '';
-  try {
-    raw = decodeURIComponent(url.pathname).replace(/^\/+/, '');
-  } catch {
-    raw = '';
+  if (context && context.params && typeof context.params.username === 'string') {
+    raw = context.params.username;
+  } else {
+    const path = url.pathname;
+    raw = path.startsWith('/l/') ? path.slice(3) : path.slice(1);
+    try {
+      raw = decodeURIComponent(raw);
+    } catch {
+      raw = '';
+    }
   }
 
   const hadTrailingSlash = raw.length > 0 && raw.endsWith('/');
