@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claim your letterbox · Urochithi</title>
+<meta name="description" content="Create an account, pick your username, and start receiving anonymous letters.">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#f4f1e8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@300;400;500&family=Special+Elite&family=Atma:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dashboard.css">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="auth-page">
+
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="stain stain1"></div>
+    <div class="stain stain2"></div>
+
+    <div class="auth-header">
+      <a class="auth-brand" href="/">UROCHITHI</a>
+      <h1 class="auth-title">Claim your letterbox</h1>
+      <p class="auth-subtitle">One link. Anonymous letters.</p>
+    </div>
+
+    <form id="signupForm" class="auth-form" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="username">Your link</label>
+        <div class="input-prefix">
+          <span aria-hidden="true">urochithi.com/</span>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            placeholder="yourname"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="30"
+            required
+          >
+        </div>
+        <p id="usernameStatus" class="username-status" aria-live="polite"></p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          class="form-input"
+          placeholder="you@example.com"
+          autocomplete="email"
+          required
+        >
+        <p class="form-hint">Only you can see this. It is your way back into the account.</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          class="form-input"
+          placeholder="At least 10 characters"
+          autocomplete="new-password"
+          minlength="10"
+          required
+        >
+        <p class="form-hint">At least 10 characters. A short sentence works well.</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confirmPassword">Confirm password</label>
+        <input
+          id="confirmPassword"
+          name="confirmPassword"
+          type="password"
+          class="form-input"
+          placeholder="Type it again"
+          autocomplete="new-password"
+          required
+        >
+      </div>
+
+      <div id="formError" class="auth-error" role="alert"></div>
+
+      <button type="submit" class="auth-button" id="signupButton">Create my letterbox</button>
+
+      <p class="auth-alt">Already have one? <a href="/login">Log in</a></p>
+      <p class="auth-fineprint">
+        By claiming a link you agree to keep letters private and to the
+        <a href="/onboard#privacy">privacy note</a>.
+      </p>
+    </form>
+
+    <noscript><p class="auth-fineprint">This form needs JavaScript. Please enable it and reload.</p></noscript>
+  </div>
+</div>
+
+<script type="module" src="/js/signup.mjs"></script>
+</body>
+</html>

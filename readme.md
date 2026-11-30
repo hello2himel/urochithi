@@ -1,514 +1,354 @@
-# 📬 Urochithi - Anonymous Letters Platform
+# 📬 Urochithi
 
-A beautiful, privacy-focused anonymous letter platform with a vintage paper aesthetic. Built with vanilla HTML, CSS, JavaScript, and deployed on Netlify with Google Sheets as the backend.
+Anonymous letters, one letterbox per person.
+
+Claim a link like `urochithi.com/yourname`, share it, and anyone can write to you
+without an account, a name, or an email. Only the owner can open the dashboard.
+The whole product is one Netlify site backed by Neon Postgres.
 
 [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/hello2himel/urochithi)
 
 ---
 
-## ✨ Features
+## How it is put together
 
-### 📝 Anonymous Letters
-- **No login required** - Send messages completely anonymously
-- **Session tracking** - Unique session ID per device (no personal data)
-- **Character counter** - Real-time counter with warnings
-- **Auto-save drafts** - Messages saved to localStorage
-- **Spam protection** - Honeypot field catches bots
+| Layer | Choice |
+|---|---|
+| Hosting | Netlify (static files + Functions 2.0) |
+| Database | Neon Postgres via `@neondatabase/serverless` over HTTP |
+| Accounts | Built-in email + password. `scrypt` hashes, DB-backed sessions in an `HttpOnly` cookie |
+| Frontend | Vanilla HTML/CSS/JS. No framework, no build step |
+| Letter page | Server-rendered by a function for real 404s and per-user link previews, then CDN-cached |
 
-### 🎨 Beautiful Design
-- **Vintage paper aesthetic** - Torn edges, grid pattern, paper texture
-- **Fully responsive** - Works perfectly on mobile and desktop
-- **Minimal UI** - Clean, distraction-free interface
-- **Custom postage stamp** - Link to create your own instance
+```
+Browser
+  ├── /                    public/index.html                 (CDN)
+  ├── /signup /login       public/*.html                     (CDN)
+  ├── /dashboard /settings public/*.html + /api/auth/me      (CDN + API)
+  ├── /:username           netlify/functions/letter.mjs      (SSR, cached 60s)
+  └── /api/*               netlify/functions/api-*.mjs       (JSON)
+                                   │
+                          @neondatabase/serverless (HTTP)
+                                   │
+                              Neon Postgres
+                    users / sessions / messages / rate_limits
+```
 
-### 🔐 Secure Dashboard
-- **Authentication**:
-  - Static PIN (set by you, required)
-  - Time-based PIN (optional second factor - only active if you set `TIME_PIN_ALGORITHM`)
-- **Session management** - Auto-logout after 30 minutes
-- **Protected data access** - All API calls require authentication
+### URLs
 
-### 📊 Dashboard Features
-- **Statistics** - Total messages, today's count, unique sessions, weekly stats
-- **Search & Filter** - Find messages by content or session ID
-- **Sort options** - Newest/oldest first
-- **Time filters** - Today, this week, this month, or all
-- **Real-time refresh** - Reload messages anytime
-- **Clean table view** - Easy to read and manage
+| URL | What it is |
+|---|---|
+| `/` | Landing page and the claim-a-link form |
+| `/signup` | Create an account and claim a username |
+| `/login` | Email **or** username + password |
+| `/dashboard` | The owner's letterbox, search, filters, archive, delete |
+| `/settings` | Profile, link change, password change, delete account |
+| `/:username` | The public letter page people share |
+| `/onboard` | User guide and privacy note |
+| `/api/*` | JSON API |
+
+`/:username` is a Netlify function with `preferStatic: true`, so real files such
+as `/dashboard`, `/login`, `/css/...`, and `/api/...` always win. Do not add a
+catch-all redirect for `/:username`; it would shadow the app.
 
 ---
 
-## 🚀 Quick Start
+## Local development
 
-### Prerequisites
-- GitHub account (free)
-- Google account (for Google Sheets)
-- Netlify account (free, can sign up with GitHub)
+### 1. Requirements
 
-### 1. Fork This Repository
-Click the "Fork" button at the top right of this page to create your own copy.
+- Node.js 22+ (`.nvmrc` is included)
+- A Neon project (free plan is fine)
 
-### 2. Set Up Google Sheet
-1. Create a new [Google Sheet](https://sheets.google.com)
-2. Go to **Extensions → Apps Script**
-3. Delete any existing code
-4. Paste the code from `google-apps-script.js` (see below)
-5. Save and deploy as Web App (see detailed instructions below)
+### 2. Install
 
-### 3. Deploy to Netlify
-1. Go to [Netlify](https://app.netlify.com)
-2. Click **Add new site → Import an existing project**
-3. Connect your GitHub account
-4. Select your forked repository
-5. Click **Deploy**
-
-### 4. Configure Environment Variables
-In Netlify, go to **Site configuration → Environment variables** and add:
-
-```
-DASHBOARD_PIN = <yourPassword>
-GSCRIPT_URL = <https://script.google.com/macros/s/.../exec>
+```bash
+npm install
+cp .env.example .env
 ```
 
-These two are the only environment variables required for the site to work. Everything else (like the time-PIN algorithm) has a working default baked into the code.
+### 3. Create the database
 
-### 5. Customize Your Site
-Edit `js/config.js`:
-```javascript
-const CONFIG = {
-  username: "your_username",
-  siteName: "YOUR SITE NAME",
-  siteTagline: "Your tagline here",
-  maxMessageLength: 2000,
-  onboardingUrl: "/onboard.html"
-};
+In the Neon console, copy the **pooled** connection string (the host contains
+`-pooler`) into `DATABASE_URL`.
+
+```bash
+npm run migrate
 ```
 
-### 6. Done! 🎉
-Your site is live! Share your URL and start receiving anonymous messages.
+This applies `db/migrations/*.sql` once each and records versions in
+`schema_migrations`. It is safe to run again.
+
+### 4. Run the site
+
+```bash
+npm run dev          # npx netlify-cli dev
+```
+
+Open <http://localhost:8888>. Create an account, claim a username, then open
+`http://localhost:8888/yourname` in a private window to send yourself a letter.
+
+> `npm run dev` downloads the Netlify CLI on first use. You can also install it
+> globally with `npm i -g netlify-cli`.
+
+### 5. Tests
+
+```bash
+npm test             # unit + integration (PGlite, no database needed)
+npm run check        # syntax-check every .mjs file
+```
+
+The integration suite boots an in-process Postgres (`@electric-sql/pglite`),
+applies the real migration, and drives the real handlers: signup, login,
+sessions, sending, owner isolation, pagination, CSV import, stats, account
+deletion. It is dev-only and is not deployed.
 
 ---
 
-## 📁 Project Structure
+## Deploying to Netlify
+
+1. Push the repository to GitHub.
+2. In Netlify: **Add new site → Import an existing project**.
+3. Build settings come from `netlify.toml` (`publish = "public"`,
+   `functions = "netlify/functions"`). There is no build command.
+4. Add environment variables under **Site configuration → Environment
+   variables**:
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | yes | Neon **pooled** connection string |
+| `IP_HASH_SECRET` | yes | 32+ random chars; salts IP hashes used only for rate limiting |
+| `RECAPTCHA_SITE_KEY` | no | Enables reCAPTCHA v3 when paired with the secret |
+| `RECAPTCHA_SECRET_KEY` | no | Server-side reCAPTCHA key |
+| `SITE_URL` | no | Absolute site URL; defaults to the request origin |
+
+Generate the secret with:
+
+```bash
+openssl rand -base64 32
+```
+
+> **Deploy previews:** point preview builds at a Neon **dev branch**, or scope
+> `DATABASE_URL` to the Production deploy context. Otherwise every pull request
+> writes test accounts into the production database. Neon's free plan includes
+> 10 branches, so this costs nothing.
+
+
+5. Deploy.
+6. Run the migration against the production database **once**, from your
+   machine:
+
+```bash
+DATABASE_URL="postgresql://...-pooler..." npm run migrate
+```
+
+7. Add a custom domain if you have one, then set `SITE_URL` to it and redeploy.
+8. Run the smoke test:
+
+```bash
+npm run smoke -- --url https://your-site.netlify.app
+```
+
+> The smoke test creates and deletes a throwaway account. It needs reCAPTCHA to
+> be unset, or a token; easiest is to run it before enabling `RECAPTCHA_*`.
+
+### Node version
+
+`netlify.toml` pins `NODE_VERSION = "22"`. Netlify functions follow the build's
+Node version. If you change it, keep it to a valid AWS Lambda runtime (20, 22,
+24) and redeploy.
+
+---
+
+## Importing old letters (CSV / Google Sheets)
+
+There are two ways in.
+
+### From the dashboard
+
+1. Export the old sheet: **File → Download → Comma-separated values (.csv)**.
+2. Open `/dashboard` → **Import**.
+3. Choose the file, check the preview, press **Import letters**.
+
+Columns can be in any order and named `Timestamp`, `Message`, `Session ID`
+(case-insensitive, underscores allowed). Headerless three-column files and
+one-column message files also work. Rows are de-duplicated by a stable
+fingerprint, so re-uploading the same file is a no-op. Large files are uploaded
+in chunks; each request is capped at 4 MB / 1,000 rows.
+
+### From the command line (initial migration)
+
+For the very first import, when the owner account does not exist yet:
+
+```bash
+# Directly from the old Apps Script deployment
+npm run import:sheet -- \
+  --username hello2himel \
+  --email owner@example.com \
+  --url "https://script.google.com/macros/s/.../exec"
+
+# Or from a CSV export
+npm run import:sheet -- \
+  --username hello2himel \
+  --email owner@example.com \
+  --csv ~/Downloads/urochithi.csv
+```
+
+The script creates the account if needed, prints a temporary password once, and
+imports in batches. Re-running is safe.
+
+---
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Netlify dev server on port 8888 |
+| `npm run migrate` | Apply pending SQL migrations |
+| `npm test` | Unit + PGlite integration tests |
+| `npm run check` | Syntax-check all hand-written JS |
+| `npm run smoke -- --url <site>` | End-to-end smoke test against a running site |
+| `npm run import:sheet -- ...` | One-off Google Sheet / CSV import |
+| `npm run reset-password -- --username <name>` | Operator password reset, signs out every device |
+
+`reset-password` prints a generated password. There is no automated
+forgot-password email yet; this script is the supported recovery path.
+
+---
+
+## Data model
+
+Six tables and one view (`db/migrations/001_init.sql`):
+
+- **`users`** — username, email, `password_hash`, profile, `accepting_messages`.
+  Usernames are lowercase, 3–30 chars, unique. Emails are unique.
+- **`username_history`** — released usernames stay reserved for 30 days.
+- **`sessions`** — only the SHA-256 hash of the cookie token is stored; absolute
+  30-day expiry, 14-day idle expiry.
+- **`messages`** — `recipient_id` foreign key, body (1–2,000 characters), sender
+  session id, timestamps, soft delete, unique `legacy_ref` for imports.
+- **`rate_limits`** — fixed-window counters for signup, login, username checks,
+  sending, imports, and password operations.
+- **`password_resets`** — reserved for the future email flow; unused in v1.
+- **`inbox_stats`** — convenience view for admin queries.
+
+Every inbox query filters by `recipient_id` taken from the session. The client
+never names the inbox it is reading or writing to.
+
+---
+
+## Security and privacy
+
+- Passwords: `scrypt` (N=32768, r=8, p=1), 64-byte key, per-password salt.
+  Parameters are stored in the hash so they can be upgraded.
+- Sessions: a 32-byte random token in a `__Host-` cookie (`HttpOnly`, `Secure`,
+  `SameSite=Lax`). Only its SHA-256 hash is stored.
+- CSRF: `SameSite=Lax`, a same-origin `Origin` check, and JSON-only mutations.
+- Rate limits live in Postgres, not in process memory.
+- Login always runs a scrypt comparison, even for unknown accounts, to avoid a
+  timing oracle.
+- Output is text, never HTML. The letter page escapes every user-controlled
+  value; `Content-Security-Policy` is set in `public/_headers` and on SSR
+  responses.
+- Senders stay anonymous: no account, name, email, or IP stored with a letter.
+  A salted, non-reversible IP hash is kept up to 24 hours in the rate-limit table
+  only.
+- Letter pages are `noindex` so they are shared, not scraped.
+- Deleted letters are soft-deleted; deleting an account cascades to its letters
+  and releases the username into the 30-day reservation.
+
+### Known limitations (v1)
+
+- No email verification and no automated password reset. Accounts are usable
+  immediately; recovery is the operator script.
+- No global admin panel or moderation queue. Use Neon's SQL editor.
+- No block-a-sender or report flow yet.
+- One `users` row per person; no organizations or multiple letterboxes per
+  account.
+
+---
+
+## Project structure
 
 ```
 urochithi/
-├── index.html                      # Main landing page
-├── dashboard.html                  # Protected admin dashboard
-├── onboard.html                   # Setup guide for new users
-├── css/
-│   └── styles.css                 # All styles (paper aesthetic)
-├── js/
-│   ├── config.js                  # Configuration (EDIT THIS!)
-│   └── main.js                    # Main functionality
-├── netlify/
-│   └── functions/
-│       ├── submit.js              # Submit messages
-│       ├── get-messages.js        # Fetch messages (auth required)
-│       ├── verify-static-pin.js   # Step 1 authentication
-│       └── verify-time-pin.js     # Step 2 authentication
-└── README.md                      # This file
+├── public/                     # published to the CDN
+│   ├── index.html              # landing / claim
+│   ├── signup.html  login.html
+│   ├── dashboard.html  settings.html
+│   ├── onboard.html             # user guide + privacy
+│   ├── 404.html
+│   ├── _redirects  _headers
+│   ├── css/                     # app, letter, dashboard
+│   ├── js/                      # api, auth, letter, dashboard, settings, csv
+│   └── vendor/html2canvas.min.js
+├── netlify/functions/           # Functions 2.0 entry points
+│   ├── letter.mjs               # /:username
+│   ├── api-auth.mjs             # /api/auth/*
+│   ├── api-messages.mjs         # /api/messages
+│   ├── api-account.mjs          # /api/account/*
+│   ├── api-username.mjs         # /api/username, /api/u/:username
+│   ├── api-stats.mjs  api-import.mjs  api-config.mjs  api-health.mjs
+│   └── cleanup.mjs              # daily scheduled cleanup
+├── netlify/lib/                 # shared server code (db, auth, validate, …)
+├── db/migrations/001_init.sql
+├── scripts/                     # migrate, import, reset, smoke, check
+├── tests/                       # node:test unit + PGlite integration
+├── docs/migration-plan.md       # the design record
+├── netlify.toml
+└── package.json
 ```
 
 ---
 
-## 🔧 Detailed Setup
+## Troubleshooting
 
-### Google Apps Script Setup
+**`DATABASE_URL is not set`** — add it to `.env` (local) or Netlify env vars
+(deployed), then redeploy. Functions read env at runtime; changing a variable
+does not affect an already-running deploy.
 
-1. **Open Apps Script Editor**
-   - In your Google Sheet: **Extensions → Apps Script**
+**`IP_HASH_SECRET is not set`** — same as above. Auth and sending refuse to run
+without it rather than storing unsalted IP hashes.
 
-2. **Paste This Code**
+**Migrations fail with a syntax error** — the migration runner uses a WebSocket
+connection so a file can contain multiple statements, and it switches to the direct
+(non-`-pooler`) host automatically so `BEGIN`/`COMMIT` stay on one backend. Make
+sure you are running `npm run migrate` on Node 22+ and that `DATABASE_URL` is a
+full `postgresql://` URL.
 
-```javascript
-// ============================================
-// GOOGLE APPS SCRIPT - READ MESSAGES
-// ============================================
-// Add this function to your existing Apps Script
-// This allows the dashboard to read messages
+**`/dashboard` shows the letter page / 404** — the `/:username` function must
+have `preferStatic: true`. Check `netlify/functions/letter.mjs` and redeploy.
+The full routing matrix is in `docs/migration-plan.md` §11.1.
 
-function doGet(e) {
-  try {
-    const sheet = SpreadsheetApp.getActiveSheet();
-    const lastRow = sheet.getLastRow();
-    
-    // If no data, return empty array
-    if (lastRow <= 1) {
-      return ContentService
-        .createTextOutput(JSON.stringify({ messages: [] }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-    
-    // Get all data (skip header row)
-    const range = sheet.getRange(2, 1, lastRow - 1, 3);
-    const values = range.getValues();
-    
-    // Transform to JSON
-    const messages = values.map(row => ({
-      timestamp: row[0] ? new Date(row[0]).toISOString() : new Date().toISOString(),
-      message: row[1] || "",
-      sessionId: row[2] || "unknown"
-    }));
-    
-    return ContentService
-      .createTextOutput(JSON.stringify({ messages: messages }))
-      .setMimeType(ContentService.MimeType.JSON);
-      
-  } catch (error) {
-    Logger.log("Error in doGet: " + error.toString());
-    
-    return ContentService
-      .createTextOutput(JSON.stringify({ 
-        messages: [],
-        error: error.toString() 
-      }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
+**Signup returns 500** — check function logs. The most common causes are a
+missing `DATABASE_URL`, a missing `IP_HASH_SECRET`, or migrations not applied.
 
-// Keep your existing doPost function below
-function doPost(e) {
-  try {
-    const data = JSON.parse(e.postData.contents);
-    const sheet = SpreadsheetApp.getActiveSheet();
-    
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow(["Timestamp", "Message", "Session ID"]);
-      const headerRange = sheet.getRange(1, 1, 1, 3);
-      headerRange.setFontWeight("bold");
-      headerRange.setBackground("#f0ede5");
-      headerRange.setHorizontalAlignment("center");
-      sheet.setColumnWidth(1, 180);
-      sheet.setColumnWidth(2, 400);
-      sheet.setColumnWidth(3, 200);
-    }
-    
-    const row = [
-      data.timestamp || new Date().toISOString(),
-      data.message || "",
-      data.sessionId || "N/A"
-    ];
-    
-    sheet.appendRow(row);
-    
-    const lastRow = sheet.getLastRow();
-    sheet.getRange(lastRow, 2).setWrap(true);
-    
-    if (lastRow % 2 === 0) {
-      sheet.getRange(lastRow, 1, 1, 3).setBackground("#faf8f3");
-    }
-    
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true }))
-      .setMimeType(ContentService.MimeType.JSON);
-      
-  } catch (error) {
-    Logger.log("Error in doPost: " + error.toString());
-    
-    return ContentService
-      .createTextOutput(JSON.stringify({ 
-        ok: false, 
-        error: error.toString()
-      }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
-```
+**reCAPTCHA blocks signup** — `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY`
+must be set together. Remove both to disable it cleanly.
 
-3. **Deploy as Web App**
-   - Click **Deploy → New deployment**
-   - Type: **Web app**
-   - Execute as: **Me**
-   - Who has access: **Anyone**
-   - Click **Deploy**
-   - **Copy the deployment URL** - you'll need this!
+**Imported letters are missing** — the CSV probably used unexpected headers.
+The importer accepts `Timestamp`/`Date`/`Time`, `Message`/`Letter`/`Text`/`Body`,
+and `Session ID`/`Session`/`Sender`. Check the skipped-row messages shown in the
+import dialog.
 
 ---
 
-## 🔐 Dashboard Authentication
+## Limits and cost
 
-### Step 1: Static PIN
-A password you set in the `DASHBOARD_PIN` environment variable.
+Both free tiers cover a small launch:
 
-Example: `mySecretPassword123`
+- Netlify: 100 GB bandwidth, 125k function invocations, 300 build minutes per
+  month.
+- Neon: 100 CU-hours compute, 1 GB storage, 5 GB egress, 6-hour point-in-time
+  restore per project.
 
-### Step 2: Time-based PIN (Optional second factor)
-If you set a `TIME_PIN_ALGORITHM` environment variable, login becomes **two-factor**: after the static PIN, you'll also be asked for a code that changes every minute, calculated from the current UTC time.
-
-If `TIME_PIN_ALGORITHM` is **not set**, this step is skipped entirely - logging in with just the static PIN is enough.
-
-**Example Formula:** `(hour × 7) + (minute % 10)`
-
-**Example at 14:42 UTC:**
-```
-(14 × 7) + (42 % 10)
-= 98 + 4
-= 102
-```
-
-### Custom Algorithms (Optional)
-
-Enable the time-based PIN step by setting a `TIME_PIN_ALGORITHM` environment variable:
-
-**Simple:**
-```
-TIME_PIN_ALGORITHM = (hour + minute)
-```
-
-**Medium:**
-```
-TIME_PIN_ALGORITHM = (hour * 7) + (minute % 10)
-```
-
-**Complex:**
-```
-TIME_PIN_ALGORITHM = (hour * hour) + (minute * 3)
-```
-
-**Variables available:**
-- `hour` - Current UTC hour (0-23)
-- `minute` - Current UTC minute (0-59)
-- Operators: `+`, `-`, `*`, `/`, `%`, `()`
+The letter page is CDN-cached for 60 seconds with the `durable` directive, so
+public page views do not each cost an invocation. The first things to outgrow are
+function invocations and Neon storage.
 
 ---
 
-## 🌐 Environment Variables
+## License
 
-Set these in **Netlify → Site configuration → Environment variables**:
-
-| Variable | Required | Description | Example |
-|----------|----------|-------------|---------|
-| `DASHBOARD_PIN` | **Yes** | Static password for dashboard | `mySecretPass123` |
-| `GSCRIPT_URL` | **Yes** | Google Apps Script deployment URL | `https://script.google.com/...` |
-| `TIME_PIN_ALGORITHM` | No | Formula for time-based code. If unset, the time-PIN step is **skipped entirely** (single-factor login) | `(hour * 7) + (minute % 10)` |
-| `RECAPTCHA_SECRET_KEY` | No | Server-side key for reCAPTCHA v3 verification on dashboard login. If unset, reCAPTCHA verification is skipped automatically - it doesn't block login | `6Lc...` |
-
-Only `DASHBOARD_PIN` and `GSCRIPT_URL` are required for the app to run. Everything else is skipped gracefully when not set.
-
----
-
-## 📊 Data Collection
-
-### What We Collect
-- **Timestamp** - When the message was sent
-- **Message** - The actual letter content
-- **Session ID** - Unique identifier per device/browser (generated client-side)
-
-### What We DON'T Collect
-- ❌ Names or emails
-- ❌ IP addresses
-- ❌ GPS coordinates
-- ❌ Browser fingerprints
-- ❌ Tracking cookies
-- ❌ Any personal information
-
-### Session IDs
-- Generated once per device/browser
-- Stored in localStorage
-- Format: `timestamp-random` (e.g., `lq8x7k9m-a3b4c5d6e`)
-- Helps identify messages from the same sender
-- No way to trace back to actual identity
-
----
-
-## 🎨 Customization
-
-### Change Colors
-Edit `css/styles.css` and replace these hex codes:
-- `#5d4037` - Dark brown (primary text)
-- `#8d6e63` - Medium brown (buttons, borders)
-- `#f4f1e8` - Light beige (body background)
-- `#faf8f3` - Off-white (paper background)
-
-### Change Fonts
-In `index.html`, update the Google Fonts link:
-```html
-<link href="https://fonts.googleapis.com/css2?family=YOUR_FONT&display=swap" rel="stylesheet">
-```
-
-Then update font-family in `css/styles.css`.
-
-### Change Message Limit
-Edit `js/config.js`:
-```javascript
-maxMessageLength: 2000  // Change to your desired limit
-```
-
-Also update in `netlify/functions/submit.js`:
-```javascript
-if (!data.message || data.message.length > 2000) {
-```
-
----
-
-## 🔒 Security Features
-
-- ✅ Two-factor authentication for dashboard
-- ✅ Time-based PIN changes every minute
-- ✅ 3-minute window for clock sync issues
-- ✅ Session timeout (30 minutes of inactivity)
-- ✅ Server-side PIN verification
-- ✅ Honeypot spam protection
-- ✅ Input validation and sanitization
-- ✅ HTTPS by default (Netlify)
-- ✅ No sensitive data in client-side code
-
----
-
-## 🐛 Troubleshooting
-
-### Messages not being saved
-
-**Check:**
-1. `GSCRIPT_URL` is set correctly in Netlify
-2. Apps Script is deployed with "Anyone" access
-3. Apps Script has both `doGet` and `doPost` functions
-4. Browser console for error messages (F12)
-
-**Fix:**
-- Redeploy Apps Script
-- Update `GSCRIPT_URL` in Netlify
-- Trigger new deployment in Netlify
-
-### Dashboard login fails
-
-**Static PIN error:**
-- Verify `DASHBOARD_PIN` matches exactly (case-sensitive)
-- Check environment variable is set in Netlify
-
-**Time-based PIN error:**
-- Use the **UTC time** shown on screen
-- Double-check your calculation
-- Make sure `TIME_PIN_ALGORITHM` is set correctly
-- Try the next minute's code (3-minute window)
-
-### Session expired quickly
-
-**Cause:** 30-minute inactivity timeout
-
-**Fix:** Just log in again with both PINs
-
----
-
-## 📱 Mobile Support
-
-Fully responsive design with:
-- Touch-friendly buttons and inputs
-- Optimized layouts for small screens
-- Readable fonts on mobile
-- Adjusted navigation for mobile
-- Full functionality on all devices
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Here's how:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-### Development Setup
-```bash
-# Clone your fork
-git clone https://github.com/YOUR_USERNAME/urochithi.git
-cd urochithi
-
-# Make changes
-# Test locally (use a local server for testing)
-python -m http.server 8000
-# or
-npx serve
-
-# Commit and push
-git add .
-git commit -m "Your changes"
-git push
-```
-
----
-
-## 📄 License
-
-MIT License - feel free to use for personal or commercial projects!
-
-```
-MIT License
-
-Copyright (c) 2024 Urochithi
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
----
-
-## 🙏 Acknowledgments
-
-- Inspired by anonymous messaging platforms like NGL and Tellonym
-- Font: [Special Elite](https://fonts.google.com/specimen/Special+Elite) by Google Fonts
-- Hosted on [Netlify](https://www.netlify.com/)
-- Data storage: [Google Sheets](https://www.google.com/sheets/about/)
-
----
-
-## 📞 Support
-
-- 🐛 **Bug reports:** [Open an issue](https://github.com/hello2himel/urochithi/issues)
-- 💡 **Feature requests:** [Start a discussion](https://github.com/hello2himel/urochithi/discussions)
-- 📧 **Contact:** Create an issue or discussion
-- 📖 **Documentation:** See `/onboard.html` on your deployed site
-
----
-
-## 🗺️ Roadmap
-
-- [ ] Email notifications for new messages
-- [ ] Reply functionality (optional for senders)
-- [ ] Message categories/tags
-- [ ] Export messages as PDF
-- [ ] Custom domain support guide
-- [ ] Dark mode toggle
-- [ ] Multiple language support
-- [ ] Analytics dashboard enhancements
-- [ ] Message moderation tools
-- [ ] Batch operations in dashboard
-
----
-
-## ⭐ Show Your Support
-
-If you found this helpful:
-- ⭐ Star this repository
-- 🍴 Fork it for your own project
-- 📣 Share with friends
-- 🐛 Report bugs or suggest features
-- 💖 Consider sponsoring
-
----
-
-
-[Live Demo](https://urochithi.netlify.app) • [Report Bug](https://github.com/hello2himel/urochithi/issues) • [Request Feature](https://github.com/hello2himel/urochithi/issues)
-
----
-
-Made by [@hello2himel](https://github.com/hello2himel)
+MIT. See the original project at
+[github.com/hello2himel/urochithi](https://github.com/hello2himel/urochithi).

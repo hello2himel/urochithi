@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log in · Urochithi</title>
+<meta name="description" content="Log in to your Urochithi letterbox.">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#f4f1e8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@300;400;500&family=Special+Elite&family=Atma:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dashboard.css">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="auth-page">
+
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="stain stain1"></div>
+    <div class="stain stain2"></div>
+
+    <div class="auth-header">
+      <a class="auth-brand" href="/">UROCHITHI</a>
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-subtitle">Your letters are waiting.</p>
+    </div>
+
+    <form id="loginForm" class="auth-form" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="identifier">Email or username</label>
+        <input
+          id="identifier"
+          name="identifier"
+          type="text"
+          class="form-input"
+          placeholder="you@example.com or yourname"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          class="form-input"
+          placeholder="Your password"
+          autocomplete="current-password"
+          required
+        >
+      </div>
+
+      <div id="formError" class="auth-error" role="alert"></div>
+
+      <button type="submit" class="auth-button" id="loginButton">Open my letterbox</button>
+
+      <p class="auth-alt">No letterbox yet? <a href="/signup">Claim your link</a></p>
+      <p class="auth-fineprint">
+        Automated password resets are not available yet. If you are locked out,
+        contact the person who runs this site.
+      </p>
+    </form>
+
+    <noscript><p class="auth-fineprint">This form needs JavaScript. Please enable it and reload.</p></noscript>
+  </div>
+</div>
+
+<script type="module" src="/js/login.mjs"></script>
+</body>
+</html>

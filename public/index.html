@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urochithi — anonymous letters at your own link</title>
+<meta name="description" content="Claim a link like urochithi.com/yourname and receive anonymous letters. No account needed to write. Only you can read.">
+<meta name="theme-color" content="#f4f1e8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Urochithi">
+<meta property="og:title" content="Urochithi — anonymous letters at your own link">
+<meta property="og:description" content="Claim a link, share it once, and let people write to you without a name or an account.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@300;400;500&family=Special+Elite&family=Atma:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="landing">
+
+<header class="site-nav">
+  <a class="brand" href="/">UROCHITHI</a>
+  <nav>
+    <a href="/login">Log in</a>
+    <a class="nav-cta" href="/signup">Get your link</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Anonymous letters, delivered</p>
+      <h1>Your own letterbox,<br><span>at your own link.</span></h1>
+      <p class="lede">
+        Claim <strong><span data-site-prefix>urochithi.com/</span>yourname</strong>, share it once, and let people
+        write to you without an account, a name, or a trace.
+      </p>
+
+      <form class="claim-form" action="/signup" method="get">
+        <label class="sr-only" for="claimUsername">Choose your username</label>
+        <span class="claim-prefix" aria-hidden="true" data-site-prefix>urochithi.com/</span>
+        <input
+          id="claimUsername"
+          name="u"
+          placeholder="yourname"
+          autocomplete="username"
+          maxlength="30"
+          pattern="[A-Za-z0-9_]{3,30}"
+          title="3–30 letters, numbers, or underscores"
+          required
+        >
+        <button type="submit">Claim</button>
+      </form>
+
+      <p class="micro">No credit card. No app. Just a link.</p>
+    </div>
+
+    <div class="hero-letter" aria-hidden="true">
+      <div class="letter-paper">
+        <div class="letter-stamp">✉️</div>
+        <p class="letter-to">to: @yourname</p>
+        <p class="letter-lines">
+          “I saw you across the library today and didn’t know how to say hello,
+          so I’m writing it here instead.”
+        </p>
+        <p class="letter-sign">— anonymous</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+    <ol>
+      <li>
+        <span>1</span>
+        <h3>Claim your link</h3>
+        <p>Pick a username. That becomes your public letterbox, like a mailbox with your name on it.</p>
+      </li>
+      <li>
+        <span>2</span>
+        <h3>Share it</h3>
+        <p>Put it in your bio, your story, or send it to one person. Anyone with the link can write.</p>
+      </li>
+      <li>
+        <span>3</span>
+        <h3>Read in private</h3>
+        <p>Only you can open your dashboard. Senders never create an account or leave a name.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="privacy-note" id="privacy">
+    <h2>Anonymous by design</h2>
+    <p>
+      We don’t ask senders for a name, an email, or an account. A letter is stored
+      with a random browser session id, so you can tell that two letters came from
+      the same person — but not who that person is.
+    </p>
+    <p>
+      Letterbox owners do have an account, because someone has to keep the letters.
+      Your email is never shown to senders. A salted, non-reversible hash of a
+      sender’s IP is kept for a short time to stop spam, and is never attached to a
+      letter.
+    </p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span>Urochithi · anonymous letters</span>
+  <nav>
+    <a href="/onboard">How it works</a>
+    <a href="/onboard#privacy">Privacy</a>
+    <a href="/login">Log in</a>
+    <a href="/signup">Get your link</a>
+  </nav>
+</footer>
+
+<script type="module" src="/js/landing.mjs"></script>
+</body>
+</html>

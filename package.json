@@ -1,0 +1,25 @@
+{
+  "name": "urochithi",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Anonymous letters, one letterbox per username. Netlify + Neon.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npx netlify-cli@latest dev",
+    "migrate": "node scripts/migrate.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check.mjs",
+    "import:sheet": "node scripts/import-sheets.mjs",
+    "reset-password": "node scripts/reset-password.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1"
+  }
+}

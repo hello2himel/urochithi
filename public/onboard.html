@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Urochithi works</title>
+<meta name="description" content="Claim a link, share it, read anonymous letters, and import letters from an old Google Sheet.">
+<meta name="theme-color" content="#f4f1e8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@300;400;500&family=Special+Elite&family=Atma:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="doc-page">
+
+<header class="site-nav">
+  <a class="brand" href="/">UROCHITHI</a>
+  <nav>
+    <a href="/login">Log in</a>
+    <a class="nav-cta" href="/signup">Get your link</a>
+  </nav>
+</header>
+
+<main class="doc-main">
+  <h1>How your letterbox works</h1>
+  <p class="doc-lede">
+    One link, one inbox, and no names. Here is everything you need to know after
+    claiming your username.
+  </p>
+
+  <nav class="doc-toc" aria-label="On this page">
+    <a href="#claim">Claiming your link</a>
+    <a href="#share">Sharing it</a>
+    <a href="#dashboard">Your dashboard</a>
+    <a href="#import">Importing old letters</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#faq">Questions</a>
+  </nav>
+
+  <section class="doc-section" id="claim">
+    <h2>Claiming your link</h2>
+    <p>
+      Create an account with an email, a password, and the username you want.
+      Your public letterbox becomes <span class="code">urochithi.com/yourname</span>.
+      Usernames are lowercase, 3–30 characters, and can use letters, numbers, and
+      underscores.
+    </p>
+    <p>
+      Some names are reserved so the site keeps working — for example
+      <span class="code">dashboard</span>, <span class="code">login</span>, and
+      <span class="code">api</span>. If a name was used and released recently, it
+      stays reserved for 30 days so old shared links cannot be taken over.
+    </p>
+    <div class="note-box">
+      Your link is public. Your email is not. Senders never see your email, and
+      only you can open your dashboard.
+    </div>
+  </section>
+
+  <section class="doc-section" id="share">
+    <h2>Sharing it</h2>
+    <p>Put the link in your social bio, a story, a group chat, or send it to one person.</p>
+    <ul>
+      <li>Anyone with the link can write to you — no account is needed.</li>
+      <li>They can write in any language; the letter box accepts up to 2,000 characters.</li>
+      <li>They get a random session id in their browser, so you can tell repeat writers apart without knowing who they are.</li>
+    </ul>
+    <p>You can close your letterbox at any time in <a href="/settings">settings</a> without deleting the letters you already have.</p>
+  </section>
+
+  <section class="doc-section" id="dashboard">
+    <h2>Your dashboard</h2>
+    <p>At <a href="/dashboard">/dashboard</a> you can:</p>
+    <ul>
+      <li>Read letters, search them, and filter by unread or archived.</li>
+      <li>Copy a letter, save it as an image, or share the text.</li>
+      <li>Archive a letter or delete it for good.</li>
+      <li>Change your public profile, your link, or your password.</li>
+    </ul>
+    <p>
+      Your session lasts 30 days on a device, and you are signed out automatically
+      after 14 days of not using it. Logging out ends the session immediately.
+    </p>
+  </section>
+
+  <section class="doc-section" id="import">
+    <h2>Importing old letters</h2>
+    <p>
+      If you used the Google Sheets version of Urochithi, you can bring those
+      letters with you.
+    </p>
+    <ol>
+      <li>Open your old Google Sheet.</li>
+      <li>Choose <strong>File → Download → Comma-separated values (.csv)</strong>.</li>
+      <li>In your dashboard, press <strong>Import</strong> and choose that file.</li>
+      <li>Check the preview, then press <strong>Import letters</strong>.</li>
+    </ol>
+    <p>
+      The importer understands <strong>Timestamp</strong>, <strong>Message</strong>,
+      and <strong>Session ID</strong> column names, in any order. A headerless
+      three-column file also works. Rows are de-duplicated, so uploading the same
+      file twice will not create doubles.
+    </p>
+    <div class="note-box">
+      Very large files: import up to 4 MB at a time. If your sheet is bigger, split
+      it and import each part separately. Everything is checked again on the server.
+    </div>
+  </section>
+
+  <section class="doc-section" id="privacy">
+    <h2>Privacy, plainly</h2>
+    <p><strong>What we store about senders:</strong></p>
+    <ul>
+      <li>The letter text.</li>
+      <li>A random session id kept in their browser — not a name, email, or account.</li>
+      <li>When it was sent.</li>
+    </ul>
+    <p><strong>What we do not store with the letter:</strong></p>
+    <ul>
+      <li>Names, emails, phone numbers, or accounts for senders.</li>
+      <li>IP addresses in the letter itself.</li>
+      <li>Browser fingerprints or tracking cookies.</li>
+    </ul>
+    <p>
+      To stop spam, a salted, non-reversible hash of the sender's IP address is
+      kept for up to 24 hours in a rate-limit table. It is never linked to a
+      specific letter, and the salt is a secret that only the server has. Letterbox
+      owners do have an email on file because someone has to own the inbox.
+    </p>
+    <p>
+      Deleted letters are soft-deleted first. If you delete your account, your
+      username, profile, and letters are removed.
+    </p>
+  </section>
+
+  <section class="doc-section" id="faq">
+    <h2>Questions</h2>
+
+    <h3>Do I need an account to send a letter?</h3>
+    <p>No. Open someone's link, write, and send. That's it.</p>
+
+    <h3>Can I see who sent a letter?</h3>
+    <p>No. You can see a session id so you know two letters came from the same browser, but not who that is.</p>
+
+    <h3>Can I change my username?</h3>
+    <p>Yes, once every 30 days, from settings. Your old link stops working and stays reserved for 30 days.</p>
+
+    <h3>What if I forget my password?</h3>
+    <p>Automated resets are not available yet. Contact the person who runs this site; they can reset it with a server-side script.</p>
+
+    <h3>Is my letterbox indexed by search engines?</h3>
+    <p>No. Letter pages are marked <span class="code">noindex</span>; they are meant to be shared, not searched.</p>
+  </section>
+
+  <section class="doc-section">
+    <h2>Open source</h2>
+    <p>
+      Urochithi runs on Netlify and Neon. The code is on
+      <a href="https://github.com/hello2himel/urochithi">GitHub</a> if you want to
+      read it or run your own copy.
+    </p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span>Urochithi · anonymous letters</span>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/signup">Get your link</a>
+    <a href="/login">Log in</a>
+  </nav>
+</footer>
+
+</body>
+</html>
