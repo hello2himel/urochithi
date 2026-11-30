@@ -28,6 +28,9 @@ test('letter page renders the username, canonical URL, and OG tags', () => {
   assert.match(html, /https:\/\/urochithi\.test\/samin/);
   assert.match(html, /Send @samin an anonymous letter/);
   assert.match(html, /id="anonForm"/);
+  assert.match(html, /class="postage-stamp"/);
+  assert.match(html, /href="\/signup"/);
+  assert.match(html, /id="sentModal"/);
   assert.match(html, /noindex/);
   assert.match(html, /og:image/);
 });
@@ -58,6 +61,7 @@ test('a closed letterbox hides the form', () => {
   const html = renderLetterPage(user({ accepting_messages: false }), { origin });
   assert.match(html, /resting/);
   assert.ok(!html.includes('id="anonForm"'));
+  assert.ok(!html.includes('id="sentModal"'));
 });
 
 test('unknown links get a claim call-to-action and a 404 status', () => {

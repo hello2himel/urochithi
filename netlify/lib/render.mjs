@@ -40,11 +40,12 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : ''}
 <link href="${FONTS}" rel="stylesheet">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/letter.css">
+<link rel="stylesheet" href="/css/sent-modal.css">
 </head>`;
 }
 
 function stamp() {
-  return `<a href="/" class="postage-stamp" aria-label="Create your own letterbox">
+  return `<a href="/signup" class="postage-stamp" aria-label="Create your own letterbox">
     <span class="stamp-inner">
       ${icon('pen', 'icon stamp-glyph')}
       <span class="stamp-text">CREATE<br>YOURS</span>
@@ -52,11 +53,57 @@ function stamp() {
   </a>`;
 }
 
+function sentModalHtml(user) {
+  const username = escapeHtml(user.username);
+  return `<div class="sent-modal" id="sentModal" role="dialog" aria-modal="true" aria-labelledby="sentTitle" aria-describedby="sentNote" aria-hidden="true" hidden>
+  <div class="sent-card">
+    <button type="button" class="sent-close" id="sentClose" aria-label="Close confirmation">
+      ${icon('x')}
+    </button>
+
+    <p class="sent-kicker">${icon('seal', 'icon sent-kicker-icon')}<span>Delivered</span></p>
+    <h2 class="sent-title" id="sentTitle">Letter sent.</h2>
+    <p class="sent-note" id="sentNote">It's on its way to the letterbox.</p>
+
+    <dl class="sent-meta">
+      <div class="sent-meta-row">
+        <dt>To</dt>
+        <dd id="sentRecipient">to @${username}</dd>
+      </div>
+      <div class="sent-meta-row">
+        <dt>Delivered</dt>
+        <dd id="sentTime">—</dd>
+      </div>
+      <div class="sent-meta-row">
+        <dt>Session</dt>
+        <dd class="sent-session" id="sentSession">—</dd>
+      </div>
+    </dl>
+
+    <p class="sent-reassurance">Only @${username} can open it. No account, no name, no email.</p>
+
+    <div class="sent-invite">
+      <p class="sent-invite-title">Want a letterbox like this?</p>
+      <p class="sent-invite-copy">Claim your own link and let people write to you.</p>
+      <a class="sent-primary" href="/signup">
+        <span>Create yours</span>
+        ${icon('arrow-right')}
+      </a>
+    </div>
+
+    <button type="button" class="sent-secondary" id="sentAgain">
+      ${icon('pen')}
+      <span>Write another letter</span>
+    </button>
+  </div>
+</div>`;
+}
+
 function comparableName(value) {
   return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 }
 
-function shell({ user, body, data, title, description, canonical, image, noindex }) {
+function shell({ user, body, data, title, description, canonical, image, noindex, modal = '' }) {
   const recipient = user
     ? `<p class="to-line" id="recipientLine">to: @${escapeHtml(user.username)}</p>`
     : '';
@@ -83,6 +130,7 @@ function shell({ user, body, data, title, description, canonical, image, noindex
   ${body}
 </main>
 </div>
+${modal}
 <script id="page-data" type="application/json">${jsonForScript(data || {})}</script>
 <script type="module" src="/js/letter.mjs"></script>
 </body>
@@ -147,7 +195,8 @@ export function renderLetterPage(user, { origin, recaptchaSiteKey = '' }) {
       accepting,
       maxLength: 2000,
       recaptchaSiteKey: recaptchaSiteKey || ''
-    }
+    },
+    modal: accepting ? sentModalHtml(user) : ''
   });
 }
 

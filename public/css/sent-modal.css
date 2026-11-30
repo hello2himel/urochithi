@@ -1,0 +1,332 @@
+/* ============================================================
+   Post-send confirmation — a small delivered-letter sheet.
+   Loaded after letter.css. Tokens only; no gradients or glow.
+   ============================================================ */
+
+body.sent-modal-open {
+  overflow: hidden;
+}
+
+.sent-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.75rem, 3vw, 2rem);
+  overflow-y: auto;
+  background: var(--scrim);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.sent-modal[hidden] {
+  display: none;
+}
+
+.sent-modal.is-open {
+  opacity: 1;
+}
+
+.sent-card {
+  position: relative;
+  width: min(100%, 520px);
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.25rem, 4vw, 2.5rem)
+    clamp(1.25rem, 4vw, 2rem) clamp(3rem, 5vw, 3.5rem);
+  background-color: var(--paper-1);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(8px);
+  transition: transform 160ms ease;
+}
+
+.sent-modal.is-open .sent-card {
+  transform: none;
+}
+
+/* Red margin rule, like the letter sheet. */
+.sent-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: clamp(1.1rem, 3vw, 1.6rem);
+  border-left: 1px solid var(--rule);
+  pointer-events: none;
+}
+
+.sent-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.sent-close:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+  background: var(--highlight);
+}
+
+.sent-close .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.sent-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.3rem;
+  font-family: var(--font-ui);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.sent-kicker-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.sent-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5vw, 2.7rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.5px;
+  color: var(--ink);
+}
+
+.sent-note {
+  margin: 0.45rem 0 1.25rem;
+  font-family: var(--font-read);
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.sent-meta {
+  margin: 0 0 1.1rem;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.sent-meta-row {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.sent-meta-row dt {
+  font-family: var(--font-ui);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.sent-meta-row dd {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sent-meta-row dd.sent-session {
+  font-family: 'Courier New', monospace;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+.sent-reassurance {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-read);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.sent-invite {
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+.sent-invite-title {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.sent-invite-copy {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-read);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.sent-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 46px;
+  padding: 0.7rem 1rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.sent-primary:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.sent-primary .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.sent-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 0.55rem;
+  padding: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.sent-secondary:hover {
+  color: var(--ink);
+  border-color: var(--line);
+  background: var(--highlight);
+}
+
+.sent-secondary .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.sent-primary:focus-visible,
+.sent-secondary:focus-visible,
+.sent-close:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .sent-modal {
+    padding: 0.5rem;
+    align-items: center;
+  }
+
+  .sent-card {
+    width: 100%;
+    max-height: 94vh;
+    padding: 1.25rem 1rem 1.1rem 2.4rem;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .sent-card::before {
+    left: 1rem;
+  }
+
+  .sent-title {
+    font-size: 2.15rem;
+  }
+
+  .sent-note {
+    margin-bottom: 1rem;
+  }
+
+  .sent-meta-row {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  .sent-close {
+    top: 0.65rem;
+    right: 0.65rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .sent-card {
+    padding: 1.1rem 0.85rem 1rem 2.1rem;
+  }
+
+  .sent-card::before {
+    left: 0.85rem;
+  }
+
+  .sent-meta-row {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .sent-primary {
+    font-size: 0.76rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sent-modal,
+  .sent-card,
+  .sent-close,
+  .sent-primary,
+  .sent-secondary {
+    transition: none;
+  }
+}
