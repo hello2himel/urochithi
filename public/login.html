@@ -12,27 +12,44 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@300;400;500&family=Special+Elite&family=Atma:wght@300;400&family=Newsreader:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/dashboard.css">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/auth.css">
 </head>
 <body class="auth-page">
 
-<div class="auth-theme"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false">
-  <svg class="icon icon-moon" aria-hidden="true"><use href="/icons.svg#moon"></use></svg>
-  <svg class="icon icon-sun" aria-hidden="true"><use href="/icons.svg#sun"></use></svg>
-</button></div>
+<div class="auth-theme">
+  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false">
+    <svg class="icon icon-moon" aria-hidden="true"><use href="/icons.svg#moon"></use></svg>
+    <svg class="icon icon-sun" aria-hidden="true"><use href="/icons.svg#sun"></use></svg>
+  </button>
+</div>
 
-<div class="auth-container">
-  <div class="auth-card">
-    <div class="stain stain1"></div>
-    <div class="stain stain2"></div>
+<main class="auth-shell">
+  <header class="auth-top">
+    <a class="brand" href="/">UROCHITHI</a>
+    <a class="auth-top-link" href="/onboard">How it works</a>
+  </header>
 
-    <div class="auth-header">
-      <a class="auth-brand" href="/">UROCHITHI</a>
-      <h1 class="auth-title">Welcome back</h1>
+  <aside class="auth-aside" aria-label="About Urochithi">
+    <p class="auth-kicker">Anonymous letters</p>
+    <p class="auth-aside-title">The letterbox<br>is open.</p>
+    <p class="auth-aside-copy">
+      Your letters are here, with the session ids of the people who wrote them.
+      Nothing else about them is kept.
+    </p>
+    <span class="auth-seal" aria-hidden="true">
+      <svg class="icon" aria-hidden="true"><use href="/icons.svg#mail"></use></svg>
+      <span>NO<br>NAME</span>
+    </span>
+  </aside>
+
+  <section class="auth-card" aria-labelledby="authTitle">
+    <header class="auth-header">
+      <p class="auth-kicker">Welcome back</p>
+      <h1 class="auth-title" id="authTitle">Log in</h1>
       <p class="auth-subtitle">Your letters are waiting.</p>
-    </div>
+    </header>
 
     <form id="loginForm" class="auth-form" novalidate>
       <div class="form-group">
@@ -75,8 +92,8 @@
     </form>
 
     <noscript><p class="auth-fineprint">This form needs JavaScript. Please enable it and reload.</p></noscript>
-  </div>
-</div>
+  </section>
+</main>
 
 <script type="module" src="/js/login.mjs"></script>
 </body>

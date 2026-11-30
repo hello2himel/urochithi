@@ -22,12 +22,12 @@
 
 <header class="site-nav">
   <a class="brand" href="/">UROCHITHI</a>
-  <nav>
+  <nav aria-label="Primary">
     <a href="/login">Log in</a>
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false">
-  <svg class="icon icon-moon" aria-hidden="true"><use href="/icons.svg#moon"></use></svg>
-  <svg class="icon icon-sun" aria-hidden="true"><use href="/icons.svg#sun"></use></svg>
-</button>
+      <svg class="icon icon-moon" aria-hidden="true"><use href="/icons.svg#moon"></use></svg>
+      <svg class="icon icon-sun" aria-hidden="true"><use href="/icons.svg#sun"></use></svg>
+    </button>
     <a class="nav-cta" href="/signup">Get your link</a>
   </nav>
 </header>
@@ -50,6 +50,8 @@
           name="u"
           placeholder="yourname"
           autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
           maxlength="30"
           pattern="[A-Za-z0-9_]{3,30}"
           title="3–30 letters, numbers, or underscores"
@@ -62,58 +64,80 @@
     </div>
 
     <div class="hero-letter" aria-hidden="true">
-      <div class="letter-paper">
-        <div class="letter-stamp">✉️</div>
+      <figure class="letter-paper">
+        <span class="letter-stamp">
+          <svg class="icon icon-stamp" aria-hidden="true"><use href="/icons.svg#mail"></use></svg>
+        </span>
         <p class="letter-to">to: @yourname</p>
-        <p class="letter-lines">
+        <blockquote class="letter-lines">
           “I saw you across the library today and didn’t know how to say hello,
           so I’m writing it here instead.”
-        </p>
-        <p class="letter-sign">— anonymous</p>
-      </div>
+        </blockquote>
+        <figcaption class="letter-sign">— anonymous</figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="how" id="how">
-    <h2>How it works</h2>
-    <ol>
+  <section class="how" id="how" aria-labelledby="howTitle">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">How it works</p>
+        <h2 id="howTitle">Three quiet steps.</h2>
+      </div>
+      <p class="section-note">No app, no feed, and no account for the person writing to you.</p>
+    </div>
+
+    <ol class="how-list">
       <li>
-        <span>1</span>
-        <h3>Claim your link</h3>
-        <p>Pick a username. That becomes your public letterbox, like a mailbox with your name on it.</p>
+        <span class="how-index" aria-hidden="true">01</span>
+        <div class="how-body">
+          <h3>Claim your link</h3>
+          <p>Pick a username. It becomes a small public letterbox with your name on it — <span class="mono"><span data-site-prefix>urochithi.com/</span>yourname</span>.</p>
+        </div>
       </li>
       <li>
-        <span>2</span>
-        <h3>Share it</h3>
-        <p>Put it in your bio, your story, or send it to one person. Anyone with the link can write.</p>
+        <span class="how-index" aria-hidden="true">02</span>
+        <div class="how-body">
+          <h3>Leave it somewhere</h3>
+          <p>Put it in your bio, a story, or send it to one person. Anyone with the link can write without signing up.</p>
+        </div>
       </li>
       <li>
-        <span>3</span>
-        <h3>Read in private</h3>
-        <p>Only you can open your dashboard. Senders never create an account or leave a name.</p>
+        <span class="how-index" aria-hidden="true">03</span>
+        <div class="how-body">
+          <h3>Read when you like</h3>
+          <p>Only you can open the dashboard. Letters arrive with a session id, not a name.</p>
+        </div>
       </li>
     </ol>
   </section>
 
-  <section class="privacy-note" id="privacy">
-    <h2>Anonymous by design</h2>
-    <p>
-      We don’t ask senders for a name, an email, or an account. A letter is stored
-      with a random browser session id, so you can tell that two letters came from
-      the same person — but not who that person is.
-    </p>
-    <p>
-      Letterbox owners do have an account, because someone has to keep the letters.
-      Your email is never shown to senders. A salted, non-reversible hash of a
-      sender’s IP is kept for a short time to stop spam, and is never attached to a
-      letter.
-    </p>
+  <section class="privacy-note" id="privacy" aria-labelledby="privacyTitle">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Privacy</p>
+        <h2 id="privacyTitle">Anonymous by design.</h2>
+      </div>
+    </div>
+    <div class="prose">
+      <p>
+        We don’t ask senders for a name, an email, or an account. A letter is stored
+        with a random browser session id, so you can tell that two letters came from
+        the same person — but not who that person is.
+      </p>
+      <p>
+        Letterbox owners do have an account, because someone has to keep the letters.
+        Your email is never shown to senders. A salted, non-reversible hash of a
+        sender’s IP is kept for a short time to stop spam, and is never attached to a
+        letter.
+      </p>
+    </div>
   </section>
 </main>
 
 <footer class="site-footer">
   <span>Urochithi · anonymous letters</span>
-  <nav>
+  <nav aria-label="Footer">
     <a href="/onboard">How it works</a>
     <a href="/onboard#privacy">Privacy</a>
     <a href="/login">Log in</a>

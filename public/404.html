@@ -16,22 +16,33 @@
 </head>
 <body class="notfound-page">
 
-<div class="auth-theme"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false">
-  <svg class="icon icon-moon" aria-hidden="true"><use href="/icons.svg#moon"></use></svg>
-  <svg class="icon icon-sun" aria-hidden="true"><use href="/icons.svg#sun"></use></svg>
-</button></div>
+<div class="auth-theme">
+  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false">
+    <svg class="icon icon-moon" aria-hidden="true"><use href="/icons.svg#moon"></use></svg>
+    <svg class="icon icon-sun" aria-hidden="true"><use href="/icons.svg#sun"></use></svg>
+  </button>
+</div>
 
-<div class="notfound-wrap">
-  <div class="notfound-card">
-    <h1>Lost in the post</h1>
+<main class="notfound-wrap">
+  <section class="notfound-card" aria-labelledby="notfoundTitle">
+    <p class="eyebrow">404 / lost in the post</p>
+    <h1 id="notfoundTitle">No letterbox here.</h1>
     <p>
       This page does not exist. If you were looking for a letterbox, the link may
       be misspelled — or the owner changed their username.
     </p>
-    <a class="nav-cta" href="/">Back home</a>
-    <a class="nav-cta" href="/signup">Claim a link</a>
-  </div>
-</div>
+    <div class="notfound-actions">
+      <a class="button button-primary" href="/">
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-left"></use></svg>
+        Back home
+      </a>
+      <a class="button button-quiet" href="/signup">
+        Claim a link
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-right"></use></svg>
+      </a>
+    </div>
+  </section>
+</main>
 
 </body>
 </html>

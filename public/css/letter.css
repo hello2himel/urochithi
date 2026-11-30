@@ -1,186 +1,505 @@
-* {
+/* ============================================================
+   Urochithi — public letter page
+   A sheet of paper, a margin rule, a stamp, and the writing area.
+   All colour/type/elevation comes from tokens.css.
+   ============================================================ */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 body {
-  background: #f4f1e8;
-  background-image: 
-    radial-gradient(circle at 25% 25%, rgba(139, 69, 19, 0.03) 0%, transparent 50%),
-    radial-gradient(circle at 75% 75%, rgba(160, 82, 45, 0.02) 0%, transparent 50%),
-    linear-gradient(45deg, transparent 49%, rgba(139, 69, 19, 0.01) 50%, transparent 51%);
-  font-family: 'Special Elite', monospace;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
   margin: 0;
-  padding: 1rem;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  align-items: safe center;
+  justify-content: center;
+  padding: clamp(1.5rem, 5vh, 4rem) clamp(1rem, 3vw, 2.75rem);
+  overflow-x: hidden;
+  background: var(--paper-0);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
 }
 
-.container {
-  background: #faf8f3;
-  background-image: 
-    linear-gradient(90deg, rgba(139, 69, 19, 0.05) 1px, transparent 1px),
-    linear-gradient(rgba(139, 69, 19, 0.05) 1px, transparent 1px);
-  background-size: 20px 20px;
-  padding: 3rem 2.5rem;
+/* ------------------------------------------------------------
+   The sheet
+   ------------------------------------------------------------ */
+
+/* The wrapper carries the shadow so clip-path can cut the torn edge. */
+.sheet-stage {
   width: 100%;
-  max-width: 600px;
-  text-align: left;
+  max-width: 720px;
+  filter: drop-shadow(0 24px 44px color-mix(in srgb, var(--ink) 16%, transparent));
+}
+
+.letter-sheet {
+  --writing-line: 36px;
   position: relative;
-  box-shadow: 
-    0 4px 15px rgba(0,0,0,0.1),
-    inset 0 1px 0 rgba(255,255,255,0.6);
-  /* Torn paper right edge */
+  width: 100%;
+  max-width: 100%;
+  padding: 2.5rem 2.5rem 2.75rem 6.5rem;
+  background-color: var(--paper-1);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 22px 22px;
+  box-shadow: var(--shadow-lg);
   clip-path: polygon(
-    0% 0%, 
-    95% 0%, 
-    100% 8%, 
-    98% 15%, 
-    100% 22%, 
-    96% 30%, 
-    100% 38%, 
-    97% 45%, 
-    100% 55%, 
-    95% 62%, 
-    100% 70%, 
-    98% 78%, 
-    100% 85%, 
-    97% 92%, 
-    100% 100%, 
-    0% 100%
+    0 0,
+    100% 0,
+    100% 3%,
+    99.2% 7%,
+    100% 12%,
+    99.3% 18%,
+    100% 24%,
+    99.1% 31%,
+    100% 38%,
+    99.4% 45%,
+    100% 52%,
+    99.2% 59%,
+    100% 66%,
+    99.3% 73%,
+    100% 80%,
+    99.1% 87%,
+    100% 94%,
+    99.5% 100%,
+    0 100%
   );
 }
 
-/* Red margin line like a real notebook/letter */
-.container::before {
+/* Red margin rule. The form content starts 20px to its right. */
+.letter-sheet::before {
   content: '';
   position: absolute;
   top: 0;
-  left: 80px;
-  right: 0;
-  height: 100%;
-  border-left: 2px solid rgba(255, 0, 0, 0.3);
-  pointer-events: none;
-}
-
-/* Positioned top-right like a real letter header */
-.urochithi-header {
-  position: absolute;
-  top: 40px;
-  right: 40px;
-  z-index: 10;
-  text-align: end;
-  border-bottom: 2px solid rgba(255, 0, 0, 0.3);
-}
-
-.urochithi-title {
-  font-family: 'Special Elite', monospace;
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: #5d4037;
-  letter-spacing: 3px;
-  transform: rotate(-1deg);
-}
-
-.urochithi-subtext {
-  font-family: 'Special Elite', monospace;
-  font-size: 0.85rem;
-  color: #5d4037;
-  font-weight: 400;
-  letter-spacing: 1px;
-  transform: rotate(-0.5deg);
-}
-
-.session-id {
-  font-family: 'Special Elite', monospace;
-  font-size: 0.85rem;
-  color: #5d4037;
-  font-weight: 300;
-  letter-spacing: 0.3px;
-  margin-top: 0.1rem;
-  opacity: 0.8;
-  font-style: normal;
-}
-
-/* Inner border like old paper */
-.container::after {
-  content: '';
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  right: 20px;
-  bottom: 20px;
-  border: 1px solid rgba(139, 69, 19, 0.05);
-  pointer-events: none;
-}
-
-/* Postage Stamp - top-left like a real letter */
-.postage-stamp {
-  position: absolute;
-  top: 40px;
-  left: 40px;
-  width: 70px;
-  height: 85px;
-  text-decoration: none;
-  z-index: 10;
-}
-
-.stamp-border {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: #e8dcc8;
-  padding: 3px;
-  position: relative;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-}
-
-/* Perforated edges on stamp */
-.stamp-border::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
   bottom: 0;
-  background-image: 
-    radial-gradient(circle, transparent 40%, #e8dcc8 40%),
-    radial-gradient(circle, transparent 40%, #e8dcc8 40%),
-    radial-gradient(circle, transparent 40%, #e8dcc8 40%),
-    radial-gradient(circle, transparent 40%, #e8dcc8 40%);
-  background-size: 8px 8px, 8px 8px, 8px 8px, 8px 8px;
-  background-position: 0 0, 0 100%, 0 0, 100% 0;
-  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  left: 84px;
+  width: 1px;
+  background: var(--rule);
   pointer-events: none;
 }
 
-.stamp-content {
+/* ------------------------------------------------------------
+   Masthead: stamp left of the margin, letter header right
+   ------------------------------------------------------------ */
+
+.letter-masthead {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 0 0 2rem -5.5rem;
+}
+
+.postage-stamp {
+  flex: none;
+  display: block;
+  width: 64px;
+  height: 80px;
+  padding: 3px;
+  border: 2px dotted var(--line-strong);
+  border-radius: 2px;
+  background: var(--paper-2);
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.postage-stamp:hover {
+  border-color: var(--accent);
+}
+
+.postage-stamp:hover .stamp-glyph {
+  color: var(--accent-strong);
+}
+
+.postage-stamp:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.stamp-inner {
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #f5f0e8 0%, #e8dcc8 100%);
-  border: 1px solid #c9b89a;
+  padding: 4px;
+  border: 1px solid var(--line);
+  background: var(--paper-1);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 8px;
+  gap: 6px;
 }
 
-.stamp-icon {
-  font-size: 1.5rem;
-  line-height: 1;
+.stamp-glyph {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
 }
 
 .stamp-text {
-  font-size: 0.55rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #5d4037;
+  font-family: var(--font-ui);
+  font-size: 0.46rem;
+  line-height: 1.3;
+  letter-spacing: 0.4px;
   text-align: center;
+  color: var(--ink-soft);
+}
+
+.letter-head {
+  min-width: 0;
+  max-width: 24rem;
+  margin-left: auto;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.wordmark {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 3px;
+  color: var(--ink);
+}
+
+.tagline {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  letter-spacing: 0.8px;
+  color: var(--ink-soft);
+}
+
+.to-line {
+  margin: 0.55rem 0 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
   line-height: 1.2;
-  font-family: 'Special Elite', monospace;
+  letter-spacing: 0.2px;
+  color: var(--accent);
+}
+
+.owner-line {
+  margin: 0.15rem 0 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-read);
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------
+   Writing area — the hero
+   ------------------------------------------------------------ */
+
+.letter-form {
+  position: relative;
+  z-index: 1;
+}
+
+.writing-area {
+  position: relative;
+}
+
+/* Ruled paper sits behind the transparent textarea. */
+.writing-area::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--writing-line) - 1px),
+    var(--line) calc(var(--writing-line) - 1px),
+    var(--line) var(--writing-line)
+  );
+  pointer-events: none;
+}
+
+#messageBox {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 320px;
+  min-height: 320px;
+  padding: 0.1rem 0 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  font-weight: 400;
+  line-height: var(--writing-line);
+  resize: none;
+  overflow-y: auto;
+  caret-color: var(--accent);
+}
+
+#messageBox::placeholder {
+  color: var(--ink-faint);
+  opacity: 0.8;
+}
+
+#messageBox:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Counter + the one piece of reassurance that belongs here. */
+.form-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.65rem;
+}
+
+.char-counter {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  letter-spacing: 0.3px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.char-counter.warning {
+  color: var(--accent-strong);
+}
+
+.char-counter.error {
+  color: color-mix(in srgb, var(--rule) 55%, var(--ink));
+  font-weight: 700;
+}
+
+.form-note {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  text-align: right;
+  color: var(--ink-soft);
+}
+
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form-actions {
+  display: flex;
+  margin-top: 1.15rem;
+}
+
+#submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.7rem 1.35rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+#submitBtn .icon {
+  width: 15px;
+  height: 15px;
+}
+
+#submitBtn:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+#submitBtn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+#submitBtn:disabled {
+  background: var(--paper-2);
+  border-color: var(--line);
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------
+   Response
+   ------------------------------------------------------------ */
+
+.response {
+  margin-top: 0;
+  padding: 0;
+  max-height: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-read);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.response.show {
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+  max-height: 8rem;
+  border-color: var(--line-strong);
+  background: var(--paper-2);
+  opacity: 1;
+}
+
+.response.success {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--accent) 9%, var(--paper-1));
+}
+
+.response.error {
+  border-color: color-mix(in srgb, var(--rule) 65%, var(--line-strong));
+  background: color-mix(in srgb, var(--rule) 10%, var(--paper-1));
+}
+
+.noscript {
+  margin: 1rem 0 0;
+  font-family: var(--font-read);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------
+   Closed / 404 / error states
+   ------------------------------------------------------------ */
+
+.closed-letterbox {
+  position: relative;
+  z-index: 1;
+  max-width: 30rem;
+  margin: 3.25rem auto 0;
+  text-align: center;
+}
+
+.state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--paper-1);
+  color: var(--accent);
+}
+
+.state-glyph {
+  width: 26px;
+  height: 26px;
+}
+
+.closed-letterbox h2 {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 1px;
+  color: var(--ink);
+}
+
+.closed-letterbox p {
+  max-width: 24rem;
+  margin: 0 auto 1.5rem;
+  font-family: var(--font-read);
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.closed-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.7rem 1.2rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+}
+
+.closed-cta .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.closed-cta:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.closed-cta:focus-visible,
+.closed-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.closed-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-height: 40px;
+  margin: 0.75rem auto 0;
+  padding: 0.25rem 0.5rem;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.closed-link:hover {
+  color: var(--ink);
+}
+
+.mono {
+  font-family: var(--font-ui);
+  color: var(--ink);
 }
 
 .sr-only {
@@ -195,373 +514,240 @@ body {
   border: 0;
 }
 
-.form-wrapper {
-  position: relative;
-  z-index: 2;
-  margin: 0;
+/* ------------------------------------------------------------
+   Dark mode — most colour already comes from tokens; the paper
+   keeps a faint tooth and the stamp stays a separate slip.
+   ------------------------------------------------------------ */
+
+html[data-theme='dark'] .sheet-stage {
+  /* A cream drop-shadow would read as a glow on the dark page. */
+  filter: none;
 }
 
-textarea {
-  width: 100%;
-  height: 220px;
-  padding: 1.2rem 1.8rem 1.8rem 1.5rem;
-  margin-left: 85px;
-  margin-top: 140px;
-  margin-right: 20px;
-  width: calc(100% - 105px);
-  border: none;
-  background: transparent;
-  font-size: 1.6rem;
-  font-family: 'Caveat', 'Atma', cursive;
-  font-weight: 400;
-  resize: none;
-  outline: none;
-  line-height: 1.8;
-  color: #4a4a4a;
-  position: relative;
-  z-index: 3;
+html[data-theme='dark'] .letter-sheet {
+  background-color: var(--paper-1);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  box-shadow: var(--shadow-lg);
 }
 
-textarea::placeholder {
-  color: rgba(139, 69, 19, 0.8);
-  font-style: italic;
-  opacity: 0.8;
+html[data-theme='dark'] .postage-stamp {
+  background: var(--paper-2);
+  border-color: var(--line-strong);
 }
 
-.textarea-wrapper {
-  position: relative;
-  background: transparent;
-  margin: 0;
+html[data-theme='dark'] .stamp-inner {
+  background: var(--paper-1);
 }
 
-.textarea-wrapper::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-image: repeating-linear-gradient(
-    transparent,
-    transparent 35px,
-    rgba(139, 69, 19, 0.15) 35px,
-    rgba(139, 69, 19, 0.15) 36px
-  );
-  pointer-events: none;
-  z-index: 1;
+html[data-theme='dark'] .state-icon {
+  background: var(--paper-2);
 }
 
-button {
-  margin-top: 2rem;
-  margin-left: 85px;
-  padding: 0.9rem 2.5rem;
-  border: 2px solid #8d6e63;
-  background: #8d6e63;
-  color: #faf8f3;
-  font-size: 1.1rem;
-  font-family: 'Special Elite', monospace;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(93, 64, 55, 0.2);
-  position: relative;
-  border-radius: 6px;
+html[data-theme='dark'] .letter-sheet::before {
+  background: var(--rule);
 }
 
-button:hover {
-  background: #6d4c41;
-  border-color: #6d4c41;
-  box-shadow: 0 4px 10px rgba(93, 64, 55, 0.3);
+html[data-theme='dark'] #messageBox {
+  color: var(--ink);
 }
 
-button:active {
-  box-shadow: 0 1px 3px rgba(93, 64, 55, 0.2);
+html[data-theme='dark'] #messageBox::placeholder {
+  color: var(--ink-faint);
+  opacity: 0.95;
 }
 
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+html[data-theme='dark'] #submitBtn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
-/* Button skeleton loading */
-.btn-skeleton {
-  background: linear-gradient(90deg, #f0ede5 25%, #e8e4dc 50%, #f0ede5 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  opacity: 0.8;
+html[data-theme='dark'] #submitBtn:disabled {
+  background: var(--paper-2);
+  border-color: var(--line);
+  color: var(--ink-faint);
 }
 
-@keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+html[data-theme='dark'] .closed-letterbox h2 {
+  color: var(--ink);
 }
 
-/* Character counter */
-.char-counter {
-  margin-left: 85px;
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  color: #8d6e63;
-  font-family: 'Special Elite', monospace;
+html[data-theme='dark'] .closed-letterbox p {
+  color: var(--ink-soft);
 }
 
-.char-counter.warning {
-  color: #d84315;
-  font-weight: 600;
+html[data-theme='dark'] .closed-cta {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
-.response {
-  margin-top: 1.8rem;
-  margin-left: 85px;
-  font-size: 1.1rem;
-  font-family: 'Special Elite', monospace;
-  padding: 1.2rem;
-  border-radius: 6px;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  font-weight: 500;
-}
+/* ------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------ */
 
-.response.show {
-  opacity: 1;
-}
-
-.success { 
-  background: rgba(76, 175, 80, 0.1);
-  color: #2e7d32;
-  border: 1px solid rgba(76, 175, 80, 0.3);
-}
-
-.error { 
-  background: rgba(244, 67, 54, 0.1);
-  color: #c62828;
-  border: 1px solid rgba(244, 67, 54, 0.3);
-}
-
-.loading {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(93, 64, 55, 0.3);
-  border-radius: 50%;
-  border-top-color: #5d4037;
-  animation: spin 1s ease-in-out infinite;
-  margin-right: 8px;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.stain {
-  position: absolute;
-  background: rgba(139, 69, 19, 0.03);
-  border-radius: 50%;
-}
-
-.stain1 {
-  width: 40px;
-  height: 35px;
-  top: 15%;
-  right: 10%;
-  transform: rotate(45deg);
-}
-
-.stain2 {
-  width: 25px;
-  height: 30px;
-  bottom: 20%;
-  left: 8%;
-  transform: rotate(-30deg);
-}
-
-.stain3 {
-  width: 35px;
-  height: 25px;
-  top: 60%;
-  right: 15%;
-  transform: rotate(15deg);
-}
-
-/* ============================================ */
-/*     CLOSED / 404 / UTILITY STATES            */
-/* ============================================ */
-
-.hp-field {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-
-.letterbox-owner {
-  font-size: 0.75rem;
-  opacity: 0.75;
-}
-
-.noscript {
-  margin: 1.5rem 0 0 85px;
-  font-size: 0.9rem;
-  color: #8d6e63;
-}
-
-.closed-letterbox {
-  margin: 170px 60px 60px 120px;
-  text-align: center;
-  position: relative;
-  z-index: 2;
-}
-
-.closed-icon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-}
-
-.closed-letterbox h2 {
-  font-family: 'Special Elite', monospace;
-  font-size: 1.5rem;
-  color: #5d4037;
-  letter-spacing: 1px;
-  margin-bottom: 0.75rem;
-}
-
-.closed-letterbox p {
-  font-family: 'Special Elite', monospace;
-  font-size: 0.95rem;
-  color: #8d6e63;
-  line-height: 1.7;
-  margin-bottom: 1.5rem;
-}
-
-.closed-cta {
-  display: inline-block;
-  padding: 0.85rem 2rem;
-  background: #8d6e63;
-  border: 2px solid #8d6e63;
-  color: #faf8f3;
-  text-decoration: none;
-  font-family: 'Special Elite', monospace;
-  font-size: 1rem;
-  border-radius: 6px;
-  box-shadow: 0 2px 6px rgba(93, 64, 55, 0.2);
-}
-
-.closed-cta:hover {
-  background: #6d4c41;
-  border-color: #6d4c41;
-}
-
-.closed-link {
-  display: block;
-  margin-top: 1rem;
-  color: #8d6e63;
-  font-family: 'Special Elite', monospace;
-  font-size: 0.85rem;
-  text-decoration: none;
-}
-
-.closed-link:hover {
-  color: #5d4037;
-  text-decoration: underline;
-}
-
-.mono {
-  font-family: 'Special Elite', monospace;
-}
-
-/* ============================================ */
-/*         RESPONSIVE - VINTAGE MOBILE          */
-/* ============================================ */
-
-@media (max-width: 768px) {
+@media (max-width: 720px) {
   body {
-    background: #f4f1e8;
-    background-image: none;
     padding: 0;
     min-height: 100vh;
+    min-height: 100svh;
     align-items: stretch;
   }
-  
-  .container {
-    background: #faf8f3;
-    background-image: 
-      linear-gradient(90deg, rgba(139, 69, 19, 0.05) 1px, transparent 1px),
-      linear-gradient(rgba(139, 69, 19, 0.05) 1px, transparent 1px);
-    background-size: 20px 20px;
-    padding: 2rem 1.5rem;
-    margin: 0;
-    max-width: 100%;
+
+  .sheet-stage {
+    max-width: none;
+    width: 100%;
+    filter: none;
+  }
+
+  .letter-sheet {
+    --writing-line: 32px;
+    width: 100%;
+    max-width: none;
     min-height: 100vh;
-    width: 100%;
-    border: none;
-    box-shadow: none;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    clip-path: none;
-    text-align: center;
-  }
-  
-  .container::before {
-    left: 30px;
-  }
-  
-  .container::after {
-    display: none;
-  }
-  
-  .urochithi-header {
-    position: static;
-    margin-bottom: 2rem;
-    text-align: center;
-    border: none;
-  }
-  
-  .urochithi-title {
-    font-size: 1.4rem;
-    transform: rotate(0deg);
-  }
-  
-  .postage-stamp {
-    position: static;
-    margin: 0 auto 1.5rem;
-    display: block;
-    width: 70px;
-    height: 85px;
-  }
-  
-  textarea {
-    height: 180px;
-    padding: 1.5rem;
+    min-height: 100svh;
     margin: 0;
-    width: 100%;
-    font-size: 1.1rem;
+    padding: 1.25rem 1.25rem 1.5rem 2.5rem;
+    clip-path: none;
+    box-shadow: none;
+  }
+
+  /* The masthead sits above the margin rule; the rule starts with the form. */
+  .letter-sheet::before {
+    top: 7rem;
+    bottom: 0;
+    left: 1.75rem;
+  }
+
+  .letter-masthead {
+    gap: 1rem;
+    margin: 0 0 1.25rem;
+  }
+
+  .postage-stamp {
+    width: 52px;
+    height: 64px;
+    padding: 2px;
+  }
+
+  .stamp-inner {
+    gap: 4px;
+    padding: 3px;
+  }
+
+  .stamp-glyph {
+    width: 16px;
+    height: 16px;
+  }
+
+  .stamp-text {
+    font-size: 0.4rem;
+  }
+
+  .letter-head {
+    max-width: none;
+    padding-bottom: 0.5rem;
+  }
+
+  .wordmark {
+    font-size: 1.2rem;
+    letter-spacing: 2.5px;
+  }
+
+  .tagline {
+    margin-top: 0.3rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.6px;
+  }
+
+  .to-line {
+    margin-top: 0.45rem;
+    font-size: 1.05rem;
+  }
+
+  .owner-line {
+    margin-top: 0.1rem;
+    font-size: 0.75rem;
+  }
+
+  #messageBox {
+    height: clamp(280px, 46svh, 440px);
+    min-height: 280px;
+    padding: 0.1rem 0 0.75rem;
+    font-size: 1.35rem;
+  }
+
+  .form-meta {
+    gap: 0.25rem 0.75rem;
+  }
+
+  .form-note {
+    font-size: 0.7rem;
+  }
+
+  .form-actions {
     margin-top: 1rem;
   }
-  
-  button {
-    padding: 0.9rem 2.2rem;
-    font-size: 1rem;
-    margin-left: 0;
-  }
 
-  .response {
-    margin-left: 0;
-  }
-
-  .char-counter {
-    margin-left: 0;
-  }
-  
-  .stain {
-    display: none;
+  #submitBtn {
+    width: 100%;
   }
 
   .closed-letterbox {
-    margin: 2rem 0.5rem 3rem;
+    margin-top: 2rem;
+    padding: 0 0.25rem;
   }
 
-  .noscript {
-    margin-left: 0;
+  .state-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 1rem;
+  }
+
+  .state-glyph {
+    width: 22px;
+    height: 22px;
+  }
+
+  .closed-letterbox h2 {
+    font-size: 2rem;
+  }
+
+  .closed-letterbox p {
+    font-size: 0.92rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .letter-sheet {
+    --writing-line: 30px;
+    padding-left: 2.25rem;
+  }
+
+  .letter-sheet::before {
+    left: 1.5rem;
+  }
+
+  .postage-stamp {
+    width: 46px;
+    height: 58px;
+  }
+
+  .wordmark {
+    font-size: 1.05rem;
+    letter-spacing: 2px;
+  }
+
+  #messageBox {
+    height: clamp(260px, 40svh, 340px);
+    min-height: 260px;
+    font-size: 1.25rem;
+  }
+
+  .form-note {
+    flex-basis: 100%;
+    text-align: left;
   }
 }

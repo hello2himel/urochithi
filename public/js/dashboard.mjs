@@ -31,6 +31,21 @@ const state = {
 
 const els = {};
 
+function icon(name, className = 'icon') {
+  return `<svg class="${className}" aria-hidden="true"><use href="/icons.svg#${name}"></use></svg>`;
+}
+
+function setActionLabel(button, text) {
+  const label = button?.querySelector('[data-label]');
+  if (label) label.textContent = text;
+}
+
+function setActionBusy(button, busy, text) {
+  if (!button) return;
+  button.disabled = busy;
+  if (text) setActionLabel(button, text);
+}
+
 function cacheEls() {
   Object.assign(els, {
     container: $('#lettersContainer'),
@@ -50,7 +65,9 @@ function cacheEls() {
     archiveBtn: $('#archiveBtn'),
     deleteBtn: $('#deleteBtn'),
     importModal: $('#importModal'),
+    importDrop: $('#importDrop'),
     importFile: $('#csvFile'),
+    importFileName: $('#importFileName'),
     importPreview: $('#importPreview'),
     importProgress: $('#importProgress'),
     importStart: $('#startImport'),
@@ -142,7 +159,7 @@ async function loadMessages({ reset }) {
     if (requestId !== state.requestId) return;
 
     els.container.innerHTML = `<div class="empty-letterbox">
-      <div class="empty-icon">📭</div>
+      <div class="empty-icon">${icon('mail-open')}</div>
       <div class="empty-title">Could not open the letterbox</div>
       <div class="empty-text">${escapeHtml(error.message || 'Please try again.')}</div>
       <button class="empty-share" id="retryBtn">Try again</button>
@@ -175,18 +192,21 @@ function cardHtml(letter, index) {
   const chars = [...letter.body].length;
   const sessionLabel = letter.sessionId || 'anonymous';
 
-  return `<article class="letter-card${unread ? ' unread' : ''}" data-index="${index}" data-id="${letter.id}" tabindex="0" role="button" aria-label="Open letter from ${escapeHtml(sessionLabel)}">
+  return `<article class="letter-card${unread ? ' unread' : ''}" data-index="${index}" data-id="${letter.id}" tabindex="0" role="button" aria-label="${unread ? 'Unread letter' : 'Letter'} from ${escapeHtml(sessionLabel)}">
     <div class="letter-header">
       <div class="letter-meta">
         <div class="letter-date">${escapeHtml(formatDate(letter.createdAt))}</div>
         <div class="letter-session">${escapeHtml(sessionLabel)}</div>
       </div>
-      <div class="letter-icon" aria-hidden="true">${unread ? '💌' : '✉️'}</div>
+      <div class="letter-mark" aria-hidden="true">
+        ${unread ? '<span class="letter-seal"></span>' : ''}
+        ${icon(unread ? 'seal' : 'mail', 'icon letter-icon')}
+      </div>
     </div>
     <div class="letter-preview">${escapeHtml(preview)}</div>
     <div class="letter-footer">
-      <div class="letter-length">${words} words • ${chars} chars</div>
-      <div class="read-btn">Read Letter →</div>
+      <div class="letter-length">${words} words · ${chars} chars</div>
+      <div class="read-btn">Read letter ${icon('arrow-right')}</div>
     </div>
   </article>`;
 }
@@ -195,7 +215,7 @@ function emptyHtml() {
   const filtering = Boolean(state.query) || state.filter !== 'all';
   if (filtering) {
     return `<div class="empty-letterbox">
-      <div class="empty-icon">🔍</div>
+      <div class="empty-icon">${icon('search')}</div>
       <div class="empty-title">No letters match</div>
       <div class="empty-text">Try a different search or filter.</div>
     </div>`;
@@ -203,10 +223,12 @@ function emptyHtml() {
 
   const link = `${location.origin}/${state.user.username}`;
   return `<div class="empty-letterbox">
-    <div class="empty-icon">📬</div>
+    <div class="empty-icon">${icon('mail-open')}</div>
     <div class="empty-title">Your letterbox is empty</div>
     <div class="empty-text">Share your link and anonymous letters will land here.</div>
-    <button class="empty-share" id="emptyShareBtn" title="Copy your link">${escapeHtml(link)}</button>
+    <button class="empty-share" id="emptyShareBtn" title="Copy your link">
+      ${icon('copy')}<span>${escapeHtml(link)}</span>
+    </button>
   </div>`;
 }
 
@@ -259,18 +281,23 @@ function openLetter(index) {
   els.modalText.textContent = letter.body;
   els.modalSession.textContent = `Session: ${letter.sessionId || 'anonymous'}`;
   els.modalDomain.textContent = `${location.host}/${state.user.username}`;
-  els.archiveBtn.textContent = letter.isArchived ? '↩ Restore' : '📦 Archive';
+  els.archiveBtn.disabled = false;
+  els.deleteBtn.disabled = false;
+  setActionLabel(els.deleteBtn, 'Delete');
+  setActionLabel(els.archiveBtn, letter.isArchived ? 'Restore' : 'Archive');
 
   els.modal.classList.add('show');
-  document.body.style.overflow = 'hidden';
+  document.body.classList.add('no-scroll');
 
   if (!letter.readAt) {
     letter.readAt = new Date().toISOString();
     const card = els.container.querySelector(`[data-id="${letter.id}"]`);
     if (card) {
       card.classList.remove('unread');
-      const icon = card.querySelector('.letter-icon');
-      if (icon) icon.textContent = '✉️';
+      const use = card.querySelector('.letter-icon use');
+      if (use) use.setAttribute('href', '/icons.svg#mail');
+      const seal = card.querySelector('.letter-seal');
+      if (seal) seal.remove();
     }
     api(`/api/messages/${letter.id}`, { method: 'PATCH', body: { read: true } }).catch(() => {
       // A failed read receipt is not worth interrupting the reader.
@@ -280,7 +307,7 @@ function openLetter(index) {
 
 function closeLetter() {
   els.modal.classList.remove('show');
-  document.body.style.overflow = '';
+  document.body.classList.remove('no-scroll');
   state.currentLetter = null;
 }
 
@@ -289,7 +316,7 @@ async function toggleArchive() {
   if (!letter) return;
 
   const next = !letter.isArchived;
-  setBusy(els.archiveBtn, true, 'Saving…');
+  setActionBusy(els.archiveBtn, true, 'Saving…');
   try {
     await api(`/api/messages/${letter.id}`, {
       method: 'PATCH',
@@ -300,8 +327,8 @@ async function toggleArchive() {
     await Promise.all([loadStats(), loadMessages({ reset: true })]);
   } catch (error) {
     toast(error.message, 'error');
-  } finally {
-    setBusy(els.archiveBtn, false);
+    setActionBusy(els.archiveBtn, false);
+    setActionLabel(els.archiveBtn, letter.isArchived ? 'Restore' : 'Archive');
   }
 }
 
@@ -310,7 +337,7 @@ async function deleteLetter() {
   if (!letter) return;
   if (!confirm('Delete this letter? This cannot be undone.')) return;
 
-  setBusy(els.deleteBtn, true, 'Deleting…');
+  setActionBusy(els.deleteBtn, true, 'Deleting…');
   try {
     await api(`/api/messages/${letter.id}`, { method: 'DELETE' });
     toast('Letter deleted.', 'success');
@@ -318,8 +345,7 @@ async function deleteLetter() {
     await Promise.all([loadStats(), loadMessages({ reset: true })]);
   } catch (error) {
     toast(error.message, 'error');
-  } finally {
-    setBusy(els.deleteBtn, false);
+    setActionBusy(els.deleteBtn, false, 'Delete');
   }
 }
 
@@ -331,18 +357,13 @@ async function saveAsImage() {
   }
 
   const card = $('#letterCard');
-  const wrapper = card.querySelector('.modal-content');
-  const wrapperStyle = wrapper.style.cssText;
-  const cardStyle = card.style.cssText;
+  const backgroundColor = getComputedStyle(card).backgroundColor || 'transparent';
 
   card.classList.add('capture-mode');
-  wrapper.style.overflow = 'visible';
-  wrapper.style.maxHeight = 'none';
-  card.style.maxHeight = 'none';
 
   try {
     const canvas = await window.html2canvas(card, {
-      backgroundColor: '#faf8f3',
+      backgroundColor,
       scale: 2,
       useCORS: true,
       logging: false,
@@ -364,8 +385,6 @@ async function saveAsImage() {
     toast('Could not save the image.', 'error');
   } finally {
     card.classList.remove('capture-mode');
-    wrapper.style.cssText = wrapperStyle;
-    card.style.cssText = cardStyle;
   }
 }
 
@@ -375,7 +394,7 @@ async function shareLetter() {
 
   const url = `${location.origin}/${state.user.username}`;
   const excerpt = [...letter.body].slice(0, 150).join('');
-  const text = `📮 An anonymous letter I received on Urochithi:\n\n"${excerpt}${[...letter.body].length > 150 ? '…' : ''}"\n\nSend yours: ${url}`;
+  const text = `An anonymous letter I received on Urochithi:\n\n"${excerpt}${[...letter.body].length > 150 ? '…' : ''}"\n\nSend yours: ${url}`;
 
   if (navigator.share) {
     try {
@@ -396,19 +415,21 @@ async function shareLetter() {
 
 function openImport() {
   state.importRows = null;
+  setBusy(els.importStart, false);
   els.importFile.value = '';
+  if (els.importFileName) els.importFileName.textContent = 'No file chosen';
   els.importPreview.innerHTML = '';
   els.importProgress.textContent = '';
   els.importStatus.className = 'import-status';
   els.importStatus.textContent = '';
   els.importStart.disabled = true;
   els.importModal.classList.add('show');
-  document.body.style.overflow = 'hidden';
+  document.body.classList.add('no-scroll');
 }
 
 function closeImport() {
   els.importModal.classList.remove('show');
-  document.body.style.overflow = '';
+  document.body.classList.remove('no-scroll');
 }
 
 function previewImport(result) {
@@ -432,6 +453,7 @@ async function handleFile(file) {
   if (!file) return;
 
   state.importRows = null;
+  if (els.importFileName) els.importFileName.textContent = file.name;
   els.importStart.disabled = true;
   els.importProgress.textContent = '';
   els.importStatus.className = 'import-status';
@@ -576,6 +598,24 @@ function wireEvents() {
 
   els.importFile.addEventListener('change', () => handleFile(els.importFile.files?.[0]));
   els.importStart.addEventListener('click', runImport);
+
+  if (els.importDrop) {
+    ['dragenter', 'dragover'].forEach((type) => {
+      els.importDrop.addEventListener(type, (event) => {
+        event.preventDefault();
+        els.importDrop.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'dragend'].forEach((type) => {
+      els.importDrop.addEventListener(type, () => els.importDrop.classList.remove('dragover'));
+    });
+    els.importDrop.addEventListener('drop', (event) => {
+      event.preventDefault();
+      els.importDrop.classList.remove('dragover');
+      const file = event.dataTransfer?.files?.[0];
+      if (file) handleFile(file);
+    });
+  }
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;

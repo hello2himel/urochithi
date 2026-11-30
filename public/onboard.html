@@ -18,22 +18,25 @@
 
 <header class="site-nav">
   <a class="brand" href="/">UROCHITHI</a>
-  <nav>
+  <nav aria-label="Primary">
     <a href="/login">Log in</a>
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false">
-  <svg class="icon icon-moon" aria-hidden="true"><use href="/icons.svg#moon"></use></svg>
-  <svg class="icon icon-sun" aria-hidden="true"><use href="/icons.svg#sun"></use></svg>
-</button>
+      <svg class="icon icon-moon" aria-hidden="true"><use href="/icons.svg#moon"></use></svg>
+      <svg class="icon icon-sun" aria-hidden="true"><use href="/icons.svg#sun"></use></svg>
+    </button>
     <a class="nav-cta" href="/signup">Get your link</a>
   </nav>
 </header>
 
 <main class="doc-main">
-  <h1>How your letterbox works</h1>
-  <p class="doc-lede">
-    One link, one inbox, and no names. Here is everything you need to know after
-    claiming your username.
-  </p>
+  <header class="doc-head">
+    <p class="eyebrow">The letter desk</p>
+    <h1>How your letterbox works</h1>
+    <p class="doc-lede">
+      One link, one inbox, and no names. Here is everything you need to know after
+      claiming your username.
+    </p>
+  </header>
 
   <nav class="doc-toc" aria-label="On this page">
     <a href="#claim">Claiming your link</a>
@@ -171,7 +174,7 @@
 
 <footer class="site-footer">
   <span>Urochithi · anonymous letters</span>
-  <nav>
+  <nav aria-label="Footer">
     <a href="/">Home</a>
     <a href="/signup">Get your link</a>
     <a href="/login">Log in</a>

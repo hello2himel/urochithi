@@ -28,7 +28,6 @@ function setLink() {
 function fillForm() {
   $('#displayName').value = user.displayName || '';
   $('#bio').value = user.bio || '';
-  $('#avatarEmoji').value = user.avatarEmoji || '✉️';
   $('#acceptingMessages').checked = Boolean(user.acceptingMessages);
   $('#newUsername').value = user.username;
 }
@@ -70,7 +69,6 @@ function wireEvents() {
         body: {
           displayName: $('#displayName').value,
           bio: $('#bio').value,
-          avatarEmoji: $('#avatarEmoji').value,
           acceptingMessages: $('#acceptingMessages').checked
         }
       });

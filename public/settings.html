@@ -1,131 +1,198 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Settings · Urochithi</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f4f1e8">
-<script src="/js/theme.js"></script>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@300;400;500&family=Special+Elite&family=Atma:wght@300;400&family=Newsreader:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/dashboard.css">
-<link rel="stylesheet" href="/css/tokens.css">
-<link rel="stylesheet" href="/css/app.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings · Urochithi</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f4f1e8">
+  <script src="/js/theme.js"></script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@300;400;500&family=Special+Elite&family=Atma:wght@300;400&family=Newsreader:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/settings.css">
 </head>
 <body class="settings-page">
 
-<header class="site-nav">
+<header class="site-nav settings-nav">
   <a class="brand" href="/">UROCHITHI</a>
   <nav>
-    <a href="/dashboard">← Back to letterbox</a>
+    <a class="nav-link" href="/dashboard" aria-label="Back to letterbox">
+      <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-left"></use></svg>
+      <span>Back to letterbox</span>
+    </a>
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false">
-  <svg class="icon icon-moon" aria-hidden="true"><use href="/icons.svg#moon"></use></svg>
-  <svg class="icon icon-sun" aria-hidden="true"><use href="/icons.svg#sun"></use></svg>
-</button>
-    <button class="link-button" id="logoutBtn" type="button">Log out</button>
+      <svg class="icon icon-moon" aria-hidden="true"><use href="/icons.svg#moon"></use></svg>
+      <svg class="icon icon-sun" aria-hidden="true"><use href="/icons.svg#sun"></use></svg>
+    </button>
+    <button class="nav-link link-button" id="logoutBtn" type="button" aria-label="Log out">
+      <svg class="icon" aria-hidden="true"><use href="/icons.svg#logout"></use></svg>
+      <span>Log out</span>
+    </button>
   </nav>
 </header>
 
 <main class="settings-main" id="settingsContainer">
-  <h1 class="settings-title">Settings</h1>
+  <header class="settings-head">
+    <p class="settings-kicker">Letterbox settings</p>
+    <h1 class="settings-title">Settings</h1>
+    <p class="settings-lede">
+      Your public link, the small profile behind it, and the keys to your account.
+    </p>
+  </header>
 
-  <section class="settings-card">
-    <h2>Your link</h2>
-    <div class="link-row">
-      <a id="linkText" href="/">your link</a>
-      <button class="action-btn" id="copyLink" type="button">Copy link</button>
-    </div>
-    <p>Share this anywhere. Anyone who opens it can write to you anonymously.</p>
-    <p>Email on file: <strong id="emailValue"></strong></p>
-  </section>
+  <div class="settings-sheet">
+    <section class="settings-section" aria-labelledby="linkHeading">
+      <div class="settings-section-head">
+        <h2 id="linkHeading">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#link"></use></svg>
+          Your link
+        </h2>
+      </div>
+      <div class="settings-section-body">
+        <div class="link-row">
+          <a id="linkText" href="/">your link</a>
+          <button class="desk-btn" id="copyLink" type="button">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"></use></svg>
+            <span class="btn-label">Copy link</span>
+          </button>
+        </div>
+        <p class="settings-note">
+          Share this anywhere. Anyone who opens it can write to you anonymously.
+        </p>
+        <p class="settings-meta">
+          Email on file <strong id="emailValue"></strong>
+        </p>
+      </div>
+    </section>
 
-  <section class="settings-card">
-    <h2>Public profile</h2>
-    <form id="profileForm" novalidate>
-      <div class="form-group">
-        <label class="form-label" for="displayName">Display name</label>
-        <input id="displayName" name="displayName" class="form-input" maxlength="40" placeholder="Optional — shown on your letter page">
-        <p class="form-hint">Leave empty to show only your username.</p>
+    <section class="settings-section" aria-labelledby="profileHeading">
+      <div class="settings-section-head">
+        <h2 id="profileHeading">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#user"></use></svg>
+          Public profile
+        </h2>
       </div>
+      <div class="settings-section-body">
+        <form id="profileForm" class="settings-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="displayName">Display name</label>
+            <input id="displayName" name="displayName" class="form-input" maxlength="40" placeholder="Optional — shown on your letter page">
+            <p class="form-hint">Leave empty to show only your username.</p>
+          </div>
 
-      <div class="form-group">
-        <label class="form-label" for="avatarEmoji">Stamp emoji</label>
-        <input id="avatarEmoji" name="avatarEmoji" class="form-input" maxlength="8" placeholder="✉️">
-      </div>
+          <div class="form-group">
+            <label class="form-label" for="bio">Link preview text</label>
+            <textarea id="bio" name="bio" class="form-input" maxlength="160" placeholder="Shown when your link is shared."></textarea>
+            <p class="form-hint">Used in chat and social previews of your link.</p>
+          </div>
 
-      <div class="form-group">
-        <label class="form-label" for="bio">Link preview text</label>
-        <textarea id="bio" name="bio" class="form-input" maxlength="160" placeholder="Shown when your link is shared."></textarea>
-      </div>
+          <div class="form-group">
+            <label class="checkbox-row" for="acceptingMessages">
+              <input type="checkbox" id="acceptingMessages" name="acceptingMessages">
+              <span>Accept new letters. Turn this off to close your letterbox without deleting anything.</span>
+            </label>
+          </div>
 
-      <div class="form-group">
-        <label class="checkbox-row" for="acceptingMessages">
-          <input type="checkbox" id="acceptingMessages" name="acceptingMessages">
-          <span>Accept new letters. Turn this off to close your letterbox without deleting anything.</span>
-        </label>
+          <div class="form-footer">
+            <button class="desk-btn desk-btn--primary" id="profileButton" type="submit">Save profile</button>
+            <div id="profileStatus" class="form-status" role="status" aria-live="polite"></div>
+          </div>
+        </form>
       </div>
+    </section>
 
-      <div id="profileStatus" class="form-status" role="status" aria-live="polite"></div>
-      <button class="action-btn primary" id="profileButton" type="submit">Save profile</button>
-    </form>
-  </section>
+    <section class="settings-section" aria-labelledby="usernameHeading">
+      <div class="settings-section-head">
+        <h2 id="usernameHeading">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#pen"></use></svg>
+          Change your link
+        </h2>
+      </div>
+      <div class="settings-section-body">
+        <p class="settings-note">
+          Old links stop working immediately and stay reserved for 30 days.
+          You can change your link once every 30 days.
+        </p>
+        <form id="usernameForm" class="settings-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="newUsername">New username</label>
+            <input id="newUsername" name="newUsername" class="form-input" maxlength="30" autocapitalize="none" spellcheck="false">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="usernamePassword">Current password</label>
+            <input id="usernamePassword" name="usernamePassword" type="password" class="form-input" autocomplete="current-password">
+          </div>
+          <div class="form-footer">
+            <button class="desk-btn" id="usernameButton" type="submit">Change link</button>
+            <div id="usernameStatus" class="form-status" role="status" aria-live="polite"></div>
+          </div>
+        </form>
+      </div>
+    </section>
 
-  <section class="settings-card">
-    <h2>Change your link</h2>
-    <p>Old links stop working immediately and stay reserved for 30 days. You can change your link once every 30 days.</p>
-    <form id="usernameForm" novalidate>
-      <div class="form-group">
-        <label class="form-label" for="newUsername">New username</label>
-        <input id="newUsername" name="newUsername" class="form-input" maxlength="30" autocapitalize="none" spellcheck="false">
+    <section class="settings-section" aria-labelledby="passwordHeading">
+      <div class="settings-section-head">
+        <h2 id="passwordHeading">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#lock"></use></svg>
+          Change password
+        </h2>
       </div>
-      <div class="form-group">
-        <label class="form-label" for="usernamePassword">Current password</label>
-        <input id="usernamePassword" name="usernamePassword" type="password" class="form-input" autocomplete="current-password">
+      <div class="settings-section-body">
+        <form id="passwordForm" class="settings-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="currentPassword">Current password</label>
+            <input id="currentPassword" name="currentPassword" type="password" class="form-input" autocomplete="current-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newPassword">New password</label>
+            <input id="newPassword" name="newPassword" type="password" class="form-input" autocomplete="new-password" minlength="10">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confirmNewPassword">Confirm new password</label>
+            <input id="confirmNewPassword" name="confirmNewPassword" type="password" class="form-input" autocomplete="new-password">
+          </div>
+          <div class="form-footer">
+            <button class="desk-btn" id="passwordButton" type="submit">Update password</button>
+            <div id="passwordStatus" class="form-status" role="status" aria-live="polite"></div>
+          </div>
+        </form>
       </div>
-      <div id="usernameStatus" class="form-status" role="status" aria-live="polite"></div>
-      <button class="action-btn" id="usernameButton" type="submit">Change link</button>
-    </form>
-  </section>
+    </section>
 
-  <section class="settings-card">
-    <h2>Change password</h2>
-    <form id="passwordForm" novalidate>
-      <div class="form-group">
-        <label class="form-label" for="currentPassword">Current password</label>
-        <input id="currentPassword" name="currentPassword" type="password" class="form-input" autocomplete="current-password">
+    <section class="settings-section settings-section--danger" aria-labelledby="dangerHeading">
+      <div class="settings-section-head">
+        <h2 id="dangerHeading">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#trash"></use></svg>
+          Delete account
+        </h2>
       </div>
-      <div class="form-group">
-        <label class="form-label" for="newPassword">New password</label>
-        <input id="newPassword" name="newPassword" type="password" class="form-input" autocomplete="new-password" minlength="10">
+      <div class="settings-section-body">
+        <p class="settings-note">
+          This removes your account, your link, and every letter in your letterbox.
+          It cannot be undone.
+        </p>
+        <form id="deleteForm" class="settings-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="deleteConfirm">Type your username to confirm</label>
+            <input id="deleteConfirm" name="deleteConfirm" class="form-input" autocapitalize="none" spellcheck="false">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="deletePassword">Password</label>
+            <input id="deletePassword" name="deletePassword" type="password" class="form-input" autocomplete="current-password">
+          </div>
+          <div class="form-footer">
+            <button class="button-danger" id="deleteButton" type="submit">Delete my account</button>
+            <div id="deleteStatus" class="form-status" role="status" aria-live="polite"></div>
+          </div>
+        </form>
       </div>
-      <div class="form-group">
-        <label class="form-label" for="confirmNewPassword">Confirm new password</label>
-        <input id="confirmNewPassword" name="confirmNewPassword" type="password" class="form-input" autocomplete="new-password">
-      </div>
-      <div id="passwordStatus" class="form-status" role="status" aria-live="polite"></div>
-      <button class="action-btn" id="passwordButton" type="submit">Update password</button>
-    </form>
-  </section>
-
-  <section class="settings-card danger-card">
-    <h2>Delete account</h2>
-    <p>This removes your account, your link, and every letter in your letterbox. It cannot be undone.</p>
-    <form id="deleteForm" novalidate>
-      <div class="form-group">
-        <label class="form-label" for="deleteConfirm">Type your username to confirm</label>
-        <input id="deleteConfirm" name="deleteConfirm" class="form-input" autocapitalize="none" spellcheck="false">
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="deletePassword">Password</label>
-        <input id="deletePassword" name="deletePassword" type="password" class="form-input" autocomplete="current-password">
-      </div>
-      <div id="deleteStatus" class="form-status" role="status" aria-live="polite"></div>
-      <button class="button-danger" id="deleteButton" type="submit">Delete my account</button>
-    </form>
-  </section>
+    </section>
+  </div>
 </main>
 
 <script type="module" src="/js/settings.mjs"></script>

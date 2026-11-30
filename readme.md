@@ -52,6 +52,14 @@ letter function's private path. The app pages (`/dashboard`, `/login`, `/signup`
 `/settings`, `/onboard`) have explicit 200 rewrites **before** that rule, so they
 always win. Keep those rules in that order.
 
+### Theme
+
+Every page has a light/dark theme. It follows the system preference by default,
+the sun/moon toggle saves the choice in `localStorage`, and the public letter
+page follows the same stored/system preference. The palette and the anti-slop
+rules are documented in `docs/ui-direction.md`; colours live in
+`public/css/tokens.css` and icons in `public/icons.svg`.
+
 ---
 
 ## Local development
@@ -285,8 +293,9 @@ urochithi/
 │   ├── onboard.html             # user guide + privacy
 │   ├── 404.html
 │   ├── _redirects  _headers
-│   ├── css/                     # app, letter, dashboard
-│   ├── js/                      # api, auth, letter, dashboard, settings, csv
+│   ├── css/                     # tokens, app, auth, dashboard, letter, settings
+│   ├── js/                      # api, auth, theme, letter, dashboard, settings, csv
+│   ├── icons.svg                # local sprite (no emoji controls)
 │   └── vendor/html2canvas.min.js
 ├── netlify/functions/           # Functions 2.0 entry points
 │   ├── letter.mjs               # /:username

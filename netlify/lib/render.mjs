@@ -5,7 +5,11 @@
 import { escapeHtml, jsonForScript } from './html.mjs';
 
 const FONTS =
-  'https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Dancing+Script:wght@400;500&family=Caveat:wght@300;400;500&family=Special+Elite&family=Atma:wght@300;400;500&family=Newsreader:wght@300;400;500&display=swap';
+  'https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@300;400;500&family=Special+Elite&family=Atma:wght@300;400&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..400&display=swap';
+
+function icon(name, className = 'icon') {
+  return `<svg class="${className}" aria-hidden="true" focusable="false"><use href="/icons.svg#${name}"></use></svg>`;
+}
 
 function head({ title, description, canonical, image, noindex = true }) {
   return `<!DOCTYPE html>
@@ -13,6 +17,7 @@ function head({ title, description, canonical, image, noindex = true }) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
 ${noindex ? '<meta name="robots" content="noindex, follow">' : ''}
@@ -40,40 +45,36 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : ''}
 
 function stamp() {
   return `<a href="/" class="postage-stamp" aria-label="Create your own letterbox">
-    <span class="stamp-border">
-      <span class="stamp-content">
-        <span class="stamp-icon" aria-hidden="true">✍️</span>
-        <span class="stamp-text">CREATE<br>YOURS</span>
-      </span>
+    <span class="stamp-inner">
+      ${icon('pen', 'icon stamp-glyph')}
+      <span class="stamp-text">CREATE<br>YOURS</span>
     </span>
   </a>`;
 }
 
 function shell({ user, body, data, title, description, canonical, image, noindex }) {
+  const recipient = user
+    ? `<p class="to-line" id="recipientLine">to: @${escapeHtml(user.username)}</p>`
+    : '';
   const owner = user && user.display_name
-    ? `<div class="urochithi-subtext letterbox-owner">for ${escapeHtml(user.display_name)}</div>`
+    ? `<p class="owner-line letterbox-owner">for ${escapeHtml(user.display_name)}</p>`
     : '';
 
   return `${head({ title, description, canonical, image, noindex })}
 <body>
-<div class="container">
-  <div class="stain stain1"></div>
-  <div class="stain stain2"></div>
-  <div class="stain stain3"></div>
-
-  <div class="urochithi-header">
-    <div class="urochithi-title">UROCHITHI</div>
-    <div class="urochithi-subtext">Send anonymous letters</div>
-    <div class="urochithi-subtext" id="recipientLine">${user ? `${escapeHtml(user.avatar_emoji || '✉️')} to: @${escapeHtml(user.username)}` : 'to: nobody yet'}</div>
-    ${owner}
-    <div class="session-id" id="sessionIdDisplay"></div>
+<div class="sheet-stage">
+<main class="letter-sheet">
+  <div class="letter-masthead">
+    ${stamp()}
+    <header class="letter-head">
+      <h1 class="wordmark">UROCHITHI</h1>
+      <p class="tagline">Send anonymous letters</p>
+      ${recipient}
+      ${owner}
+    </header>
   </div>
-
-  ${stamp()}
-
-  <h1 class="sr-only">Urochithi — anonymous letters${user ? ` for @${escapeHtml(user.username)}` : ''}</h1>
-
   ${body}
+</main>
 </div>
 <script id="page-data" type="application/json">${jsonForScript(data || {})}</script>
 <script type="module" src="/js/letter.mjs"></script>
@@ -94,30 +95,37 @@ export function renderLetterPage(user, { origin, recaptchaSiteKey = '' }) {
     : `@${username}'s letterbox is resting right now.`;
 
   const body = accepting
-    ? `<form id="anonForm" novalidate>
-    <div class="form-wrapper">
-      <div class="textarea-wrapper">
-        <textarea
-          id="messageBox"
-          name="message"
-          placeholder=" ✍️ Write your thoughts here in any language..."
-          required
-          aria-label="Your anonymous letter"
-        ></textarea>
-      </div>
-      <div class="char-counter" id="charCounter">0 / 2,000</div>
+    ? `<form id="anonForm" class="letter-form" novalidate>
+    <div class="writing-area">
+      <label class="sr-only" for="messageBox">Your anonymous letter</label>
+      <textarea
+        id="messageBox"
+        name="message"
+        placeholder="Write your thoughts here, in any language…"
+        required
+        aria-describedby="charCounter formNote"
+      ></textarea>
+    </div>
+    <div class="form-meta">
+      <span class="char-counter" id="charCounter">0 / 2,000</span>
+      <p class="form-note" id="formNote">No account needed. Only @${escapeHtml(username)} can read it.</p>
     </div>
     <input type="text" name="website" id="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button type="submit" id="submitBtn"><span id="btnText">Send Letter</span></button>
+    <div class="form-actions">
+      <button type="submit" id="submitBtn">
+        <span id="btnText">Send Letter</span>
+        ${icon('arrow-right')}
+      </button>
+    </div>
   </form>
   <div id="response" class="response" role="status" aria-live="polite"></div>
   <noscript><p class="noscript">This letterbox needs JavaScript to send a letter.</p></noscript>`
-    : `<div class="closed-letterbox">
-    <div class="closed-icon" aria-hidden="true">📭</div>
+    : `<section class="closed-letterbox">
+    <span class="state-icon" aria-hidden="true">${icon('mail-open', 'icon state-glyph')}</span>
     <h2>This letterbox is resting</h2>
     <p>@${escapeHtml(username)} isn't accepting letters right now.</p>
-    <a class="closed-cta" href="/">Create your own letterbox</a>
-  </div>`;
+    <a class="closed-cta" href="/">Create your own letterbox ${icon('arrow-right')}</a>
+  </section>`;
 
   return shell({
     user,
@@ -129,7 +137,6 @@ export function renderLetterPage(user, { origin, recaptchaSiteKey = '' }) {
     data: {
       username,
       displayName,
-      avatarEmoji: user.avatar_emoji || '✉️',
       accepting,
       maxLength: 2000,
       recaptchaSiteKey: recaptchaSiteKey || ''
@@ -146,9 +153,9 @@ export function renderNotFound({ origin, username = '', available = false }) {
     : 'That link is not a letterbox.';
 
   const claim = available && username
-    ? `<a class="closed-cta" href="/signup?u=${encodeURIComponent(username)}">Claim @${safeName}</a>
+    ? `<a class="closed-cta" href="/signup?u=${encodeURIComponent(username)}">Claim @${safeName} ${icon('arrow-right')}</a>
        <a class="closed-link" href="/">Back home</a>`
-    : `<a class="closed-cta" href="/">Go home</a>`;
+    : `<a class="closed-cta" href="/">Go home ${icon('arrow-right')}</a>`;
 
   const note = !username
     ? 'That link is not a letterbox.'
@@ -156,12 +163,12 @@ export function renderNotFound({ origin, username = '', available = false }) {
       ? `<span class="mono">@${safeName}</span> is still up for grabs.`
       : `<span class="mono">@${safeName}</span> is not a letterbox.`;
 
-  const body = `<div class="closed-letterbox">
-    <div class="closed-icon" aria-hidden="true">🕳️</div>
+  const body = `<section class="closed-letterbox">
+    <span class="state-icon" aria-hidden="true">${icon('seal', 'icon state-glyph')}</span>
     <h2>No letterbox here</h2>
     <p>${note}</p>
     ${claim}
-  </div>`;
+  </section>`;
 
   return {
     html: shell({
@@ -179,12 +186,12 @@ export function renderNotFound({ origin, username = '', available = false }) {
 
 /** Last-resort HTML error page so a DB hiccup never returns JSON to a reader. */
 export function renderError(origin) {
-  const body = `<div class="closed-letterbox">
-    <div class="closed-icon" aria-hidden="true">🪶</div>
+  const body = `<section class="closed-letterbox">
+    <span class="state-icon" aria-hidden="true">${icon('x', 'icon state-glyph')}</span>
     <h2>The ink spilled</h2>
     <p>Something went wrong on our side. Please try again in a moment.</p>
-    <a class="closed-cta" href="/">Back home</a>
-  </div>`;
+    <a class="closed-cta" href="/">Back home ${icon('arrow-right')}</a>
+  </section>`;
 
   return shell({
     user: null,
