@@ -55,7 +55,11 @@ try {
   console.log(`Smoke test against ${base}\n`);
 
   const health = await call('/api/health');
-  check(health.response.ok, 'health endpoint', `status ${health.response.status}`);
+  check(
+    health.response.ok,
+    'health endpoint',
+    `status ${health.response.status} ${JSON.stringify(health.data)}`
+  );
 
   const home = await call('/');
   check(home.response.status === 200, 'landing page');

@@ -365,6 +365,18 @@ test('repeated failed logins are rate limited', async () => {
   assert.ok(Number(blocked.response.headers.get('retry-after')) > 0);
 });
 
+test('health reports a migrated schema', async () => {
+  const health = (await import('../netlify/functions/api-health.mjs')).default;
+  const response = await health(new Request(`${origin}/api/health`), {});
+  const body = await response.json();
+
+  assert.equal(response.status, 200, JSON.stringify(body));
+  assert.equal(body.ok, true);
+  assert.equal(body.schema, true);
+  assert.deepEqual(body.missingTables, []);
+  assert.deepEqual(body.missingColumns, []);
+});
+
 test('letter page rendering reads the profile from Postgres', async () => {
   const letter = (await import('../netlify/functions/letter.mjs')).default;
 

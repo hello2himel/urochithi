@@ -9,14 +9,36 @@ import { renderError, renderLetterPage, renderNotFound } from '../lib/render.mjs
 import { HTML_SECURITY_HEADERS } from '../lib/security.mjs';
 import { isValidUsername } from '../lib/validate.mjs';
 
+// Root-level "/:username" did not match on the first live deploy, so this
+// function owns the whole root wildcard and defers to every real static file
+// (preferStatic). The API namespace is carved out explicitly.
 export const config = {
-  path: '/:username',
+  path: '/*',
   method: ['GET'],
   preferStatic: true,
   excludedPath: [
+    // App pages and assets must never be interpreted as usernames.
+    '/',
+    '/index.html',
+    '/dashboard',
+    '/dashboard.html',
+    '/login',
+    '/login.html',
+    '/signup',
+    '/signup.html',
+    '/settings',
+    '/settings.html',
+    '/onboard',
+    '/onboard.html',
+    '/404.html',
     '/api',
     '/api/*',
     '/.netlify/*',
+    '/css/*',
+    '/js/*',
+    '/vendor/*',
+    '/_headers',
+    '/_redirects',
     '/favicon.ico',
     '/favicon.svg',
     '/robots.txt',
@@ -59,17 +81,13 @@ async function isAvailable(username) {
 export default async (req, context) => {
   const url = new URL(req.url);
 
-  // Netlify exposes named path groups on context.params. Fall back to the
-  // URL path for local runners that do not provide them.
+  // With a root wildcard there is no named path param; the public path is
+  // what identifies the letterbox (or the 404).
   let raw = '';
-  if (context && context.params && typeof context.params.username === 'string') {
-    raw = context.params.username;
-  } else {
-    try {
-      raw = decodeURIComponent(url.pathname.slice(1));
-    } catch {
-      raw = '';
-    }
+  try {
+    raw = decodeURIComponent(url.pathname).replace(/^\/+/, '');
+  } catch {
+    raw = '';
   }
 
   const hadTrailingSlash = raw.length > 0 && raw.endsWith('/');

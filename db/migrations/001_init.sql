@@ -3,6 +3,19 @@
 -- Run with `npm run migrate`. Never run DDL per request.
 -- ============================================================
 
+-- Fresh start: the earlier prototype stored messages in Google Sheets and a
+-- later experiment created a different Neon schema (users + messages without
+-- ownership columns). Letters are imported from CSV/Sheets *after* this
+-- migration, so clear any legacy tables left behind. This only runs once,
+-- because the migration runner records the version.
+drop view if exists inbox_stats cascade;
+drop table if exists password_resets cascade;
+drop table if exists rate_limits cascade;
+drop table if exists username_history cascade;
+drop table if exists sessions cascade;
+drop table if exists messages cascade;
+drop table if exists users cascade;
+
 -- One row per person who owns a letterbox.
 create table if not exists users (
   id                  uuid primary key default gen_random_uuid(),

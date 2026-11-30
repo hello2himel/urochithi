@@ -742,9 +742,14 @@ The build follows this plan closely. Where reality differed:
 9. **Node is pinned to 22** (`netlify.toml`, `.nvmrc`, `engines`) and deploys use
    `NPM_FLAGS=--omit=dev` so the PGlite dev dependency is not installed in
    production.
-10. **Routing is the one unverified assumption.** `/:username` +
-    `preferStatic: true` is documented Netlify behaviour, but it has not been
-    exercised on a live deploy yet. Run §11.1 immediately after the first deploy
-    preview. If `/dashboard` or `/login` reaches the letter function instead of
-    the static file, add explicit `_redirects` rules for those paths before
-    forcing anything.
+10. **Routing changed after the first live deploy.** `config.path =
+    "/:username"` did not match on Netlify: single-segment requests fell through
+    to the catch-all 404. The function now owns the root wildcard
+    (`path: "/*"`, `preferStatic: true`) with `excludedPath` for `/api`,
+    `/api/*`, `/.netlify/*`, and the control files, and parses the public path.
+    Static pages still win. The §11.1 matrix remains the acceptance test.
+11. **The first migration resets legacy tables.** The earlier Neon experiment
+    created `users`/`messages` without ownership columns. Because migration
+    `001_init.sql` uses `create table if not exists`, it would have silently
+    kept an incompatible table. It now drops the legacy tables first; old
+    letters are imported afterwards from CSV/Sheets.

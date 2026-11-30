@@ -79,6 +79,11 @@ npm run migrate
 This applies `db/migrations/*.sql` once each and records versions in
 `schema_migrations`. It is safe to run again.
 
+> **Fresh-start note:** `001_init.sql` drops the legacy `users` / `messages`
+> tables left by earlier Neon experiments, because that schema had no ownership
+> columns. Old letters live in Google Sheets or a CSV export, so import them
+> **after** migrating. Export anything you care about from Neon first.
+
 ### 4. Run the site
 
 ```bash
