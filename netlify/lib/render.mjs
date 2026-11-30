@@ -5,7 +5,7 @@
 import { escapeHtml, jsonForScript } from './html.mjs';
 
 const FONTS =
-  'https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Dancing+Script:wght@400;500&family=Caveat:wght@300;400;500&family=Special+Elite&family=Atma:wght@300;400;500&display=swap';
+  'https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Dancing+Script:wght@400;500&family=Caveat:wght@300;400;500&family=Special+Elite&family=Atma:wght@300;400;500&family=Newsreader:wght@300;400;500&display=swap';
 
 function head({ title, description, canonical, image, noindex = true }) {
   return `<!DOCTYPE html>
@@ -28,10 +28,12 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : ''}
 <meta name="twitter:description" content="${escapeHtml(description)}">
 <meta name="twitter:image" content="${escapeHtml(image)}">
 <meta name="theme-color" content="#f4f1e8">
+<script src="/js/theme.js"></script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="${FONTS}" rel="stylesheet">
+<link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/letter.css">
 </head>`;
 }

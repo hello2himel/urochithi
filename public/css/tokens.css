@@ -1,0 +1,210 @@
+/* ============================================================
+   Urochithi design tokens — light "daylight paper" / dark "midnight ink"
+   Loaded before every page stylesheet.
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --paper-0: #f4f1e8;
+  --paper-1: #fbf8f1;
+  --paper-2: #efe9dd;
+  --input: #fffdf8;
+
+  /* Ink */
+  --ink: #3f2b22;
+  --ink-soft: #6f5649;
+  --ink-faint: #8b7161;
+
+  /* Accent */
+  --accent: #8a5a44;
+  --accent-strong: #6e4231;
+  --on-accent: #fbf8f1;
+  --highlight: rgba(190, 140, 60, 0.12);
+  --focus: #9a5b3f;
+
+  /* Rules and lines */
+  --line: rgba(78, 48, 32, 0.14);
+  --line-strong: #a68c78;
+  --rule: rgba(178, 58, 46, 0.35);
+  --grid-line: rgba(139, 69, 19, 0.05);
+
+  /* Type */
+  --font-ui: 'Special Elite', 'Courier New', monospace;
+  --font-read: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-hand: 'Caveat', 'Atma', cursive;
+  --font-display: 'Amatic SC', 'Special Elite', cursive;
+
+  /* Shape */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(62, 40, 28, 0.06), 0 6px 18px rgba(62, 40, 28, 0.06);
+  --shadow-md: 0 2px 4px rgba(62, 40, 28, 0.08), 0 14px 34px rgba(62, 40, 28, 0.12);
+  --shadow-lg: 0 24px 70px rgba(62, 40, 28, 0.22);
+
+  /* Legacy aliases used by the existing page CSS. Keep until each file
+     migrates to the semantic tokens above. */
+  --color-bg: var(--paper-0);
+  --color-paper: var(--paper-1);
+  --color-envelope: #f5f0e8;
+  --color-border: var(--line);
+  --color-border-strong: var(--line-strong);
+  --color-primary: var(--accent);
+  --color-primary-dark: var(--accent-strong);
+  --color-text: var(--ink);
+  --color-text-muted: var(--ink-soft);
+  --color-accent: var(--highlight);
+  --color-red-line: var(--rule);
+  --shadow-vintage: var(--shadow-sm);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --paper-0: #14100d;
+  --paper-1: #1d1814;
+  --paper-2: #251f1a;
+  --input: #241e19;
+
+  --ink: #f2e7d7;
+  --ink-soft: #c7b3a0;
+  --ink-faint: #9d8774;
+
+  --accent: #d3a17b;
+  --accent-strong: #e7b992;
+  --on-accent: #1a1410;
+  --highlight: rgba(255, 190, 120, 0.08);
+  --focus: #e0b58a;
+
+  --line: rgba(242, 231, 215, 0.12);
+  --line-strong: #6b5a4b;
+  --rule: rgba(255, 120, 100, 0.4);
+  --grid-line: rgba(242, 231, 215, 0.045);
+
+  --color-envelope: #2a231d;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 20px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.5), 0 18px 40px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+/* ------------------------------------------------------------ */
+/* Base                                                          */
+/* ------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper-0);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper-0);
+  color: var(--ink);
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ------------------------------------------------------------ */
+/* Icons and the theme toggle                                    */
+/* ------------------------------------------------------------ */
+
+.icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theme-toggle {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.theme-toggle:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+  background: var(--highlight);
+}
+
+.theme-toggle .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.theme-toggle .icon-sun {
+  display: none;
+}
+
+html[data-theme='dark'] .theme-toggle .icon-sun {
+  display: block;
+}
+
+html[data-theme='dark'] .theme-toggle .icon-moon {
+  display: none;
+}
+
+/* Auth/404 pages have no nav; park the toggle in the corner. */
+.auth-theme {
+  position: absolute;
+  top: clamp(0.75rem, 2vw, 1.5rem);
+  right: clamp(0.75rem, 2vw, 1.5rem);
+  z-index: 10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
