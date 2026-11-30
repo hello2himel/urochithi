@@ -24,6 +24,7 @@ test('letter page renders the username, canonical URL, and OG tags', () => {
   const html = renderLetterPage(user(), { origin });
 
   assert.match(html, /to: @samin/);
+  assert.ok(!html.includes('for Samin'), 'same name as handle is not repeated');
   assert.match(html, /https:\/\/urochithi\.test\/samin/);
   assert.match(html, /Send @samin an anonymous letter/);
   assert.match(html, /id="anonForm"/);
@@ -45,6 +46,12 @@ test('user-controlled values are escaped everywhere', () => {
   assert.ok(!html.includes('<b>hi</b>'));
   assert.match(html, /&lt;\/script&gt;/);
   assert.match(html, /&lt;b&gt;hi&lt;\/b&gt;/);
+});
+
+test('a different display name is shown beside the handle', () => {
+  const html = renderLetterPage(user({ display_name: 'Samin Ahmed' }), { origin });
+  assert.match(html, /for Samin Ahmed/);
+  assert.match(html, /to: @samin/);
 });
 
 test('a closed letterbox hides the form', () => {

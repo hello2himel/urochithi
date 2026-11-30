@@ -52,11 +52,18 @@ function stamp() {
   </a>`;
 }
 
+function comparableName(value) {
+  return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
 function shell({ user, body, data, title, description, canonical, image, noindex }) {
   const recipient = user
     ? `<p class="to-line" id="recipientLine">to: @${escapeHtml(user.username)}</p>`
     : '';
+  // "to: @samin / for Samin" is redundant. Only add the display name when it
+  // says something the handle does not.
   const owner = user && user.display_name
+    && comparableName(user.display_name) !== comparableName(user.username)
     ? `<p class="owner-line letterbox-owner">for ${escapeHtml(user.display_name)}</p>`
     : '';
 
@@ -111,6 +118,7 @@ export function renderLetterPage(user, { origin, recaptchaSiteKey = '' }) {
       <p class="form-note" id="formNote">No account needed. Only @${escapeHtml(username)} can read it.</p>
     </div>
     <input type="text" name="website" id="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div id="response" class="response" role="status" aria-live="polite"></div>
     <div class="form-actions">
       <button type="submit" id="submitBtn">
         <span id="btnText">Send Letter</span>
@@ -118,7 +126,6 @@ export function renderLetterPage(user, { origin, recaptchaSiteKey = '' }) {
       </button>
     </div>
   </form>
-  <div id="response" class="response" role="status" aria-live="polite"></div>
   <noscript><p class="noscript">This letterbox needs JavaScript to send a letter.</p></noscript>`
     : `<section class="closed-letterbox">
     <span class="state-icon" aria-hidden="true">${icon('mail-open', 'icon state-glyph')}</span>
